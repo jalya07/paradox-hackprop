@@ -95,7 +95,7 @@ class Assistant:
             s.offer = None
             amount = ai.get("charge_azn")
             amount_q = round(amount * 100) if isinstance(amount, (int, float)) and amount > 0 else None
-            text, sources, card = explain(acc, amount_q, ai.get("charge_period"))
+            text, sources, card = explain(acc, amount_q, ai.get("charge_period"), turn["message"])
             return say(text, *sources, card=card)
 
         # вопрос о другом пакете, отказ или уточнение: старое предложение больше не действует

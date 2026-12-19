@@ -1,4 +1,5 @@
 """Доп. функция: «Почему списали деньги?». Ищем по сумме и периоду, без догадок ИИ."""
+import re
 
 DAY, MONTH, ONCE = "day", "month", "once"
 PERIOD = {DAY: "gündə", MONTH: "ayda", ONCE: "birdəfəlik"}
@@ -41,6 +42,10 @@ SERVICES = [
     ("Balans sorğusu (2112 və ya *111*1*7#)", 15, ONCE, None, "BAL-02"),
     ("*1111 nömrəsinə zəng", 10, ONCE, None, "SUP-02"),
 ]
+# Клиент назвал компанию: как одним SMS отключить все её услуги
+PROVIDERS = {"beat": ("Beat Media", "4026", "VAS-09"), "bg mobile": ("BG Mobile", "4027", "VAS-02"),
+             "intellic": ("Intellic", "4011", "VAS-05"), "alpina": ("Alpina Solutions", "4017", "VAS-11"),
+             "infocell": ("InfoCELL", "7023", "VAS-12"), "lsim": ("Lsim", "4016", "VAS-14")}
 TARIFFS = {  # название, qəpik, дней
     "DM-01": ("DigiMax Günlük", 100, 1), "DM-02": ("DigiMax Həftəlik", 400, 7),
     "DM-03": ("DigiMax 3 GB", 800, 14), "DM-04": ("DigiMax 5 GB", 1200, 28),
@@ -92,14 +97,23 @@ def stop_text(item):
     return f"Dayandırmaq üçün {stop['to']} nömrəsinə “{stop['text']}” göndərin."
 
 
-def explain(acc, amount_q, period):
+def provider(message):
+    low = message.replace("İ", "i").lower()
+    for key, (name, number, source) in PROVIDERS.items():
+        if re.search(rf"\b{key}", low):
+            return f"{name} şirkətinin bütün xidmətlərini dayandırmaq üçün {number} nömrəsinə “STOP” göndərin. ", [source]
+    return "", []
+
+
+def explain(acc, amount_q, period, message=""):
     """Возвращает текст, источники и карточку."""
+    stop_all, named = provider(message)
     own = own_renewals(acc)
     if not amount_q:
         known = "; ".join(f"{i['name']}, {i['period']} {money(i['price_q'])}" for i in own)
         text = f"Hesabınızda avtomatik yenilənir: {known}. " if known else ""
-        return (text + "Hər dəfə nə qədər tutulur və bu, hər gün, yoxsa ayda bir dəfə baş verir? "
-                "Məbləği yazın, uyğun xidməti tapım.", [i["source"] for i in own], None)
+        return (text + stop_all + "Hər dəfə nə qədər tutulur və bu, hər gün, yoxsa ayda bir dəfə baş verir? "
+                "Məbləği yazın, uyğun xidməti tapım.", named + [i["source"] for i in own], None)
 
     often = {DAY: "gündə ", MONTH: "ayda "}.get(period, "")
     operator = f"Salam. Balansımdan {often}{money(amount_q)} tutulur. "
@@ -107,14 +121,14 @@ def explain(acc, amount_q, period):
     if not items:
         operator += "Aktiv abunəliklərimi yoxlayın və tutulmanın səbəbini bildirin."
         return (f"{money(amount_q)} məbləği bildiyim xidmətlərin heç birinin qiyməti ilə üst-üstə düşmür, "
-                "ona görə səbəbi təxmin etmirəm. Onlayn dəstəkdə “Operator” yazın və bu mətni göndərin: "
-                f"“{operator}”", ["SUP-01"], {"type": "charges", "items": [], "operator": operator})
+                f"ona görə səbəbi təxmin etmirəm. {stop_all}Onlayn dəstəkdə “Operator” yazın və bu mətni göndərin: "
+                f"“{operator}”", named + ["SUP-01"], {"type": "charges", "items": [], "operator": operator})
 
     operator += (f"Ehtimal: {', '.join(i['name'] for i in items)}. "
                  "Bu xidmətlərin aktiv olub-olmadığını yoxlayın və razılıq vermədiyimi dayandırın.")
     lines = "\n".join(f"• {i['name']}: {i['period']} {money(i['price_q'])}. {stop_text(i)}" for i in items)
     sources = [x for i in items for x in (i["source"], i.get("extra")) if x]
     return (f"Bu məbləğə uyğun gələn xidmətlər var.\n{lines}\nTutulmaların tarixçəsini görmürəm, ona görə bu, ehtimaldır. "
-            "Əmin deyilsinizsə, onlayn dəstəkdə “Operator” yazıb dəqiqləşdirin.",
-            list(dict.fromkeys(sources + ["SUP-01"])),
+            f"{stop_all}Əmin deyilsinizsə, onlayn dəstəkdə “Operator” yazıb dəqiqləşdirin.",
+            list(dict.fromkeys(named + sources + ["SUP-01"])),
             {"type": "charges", "items": [i | {"how": stop_text(i)} for i in items], "operator": operator})
