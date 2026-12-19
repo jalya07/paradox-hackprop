@@ -20,7 +20,11 @@ export interface Msg {
   id: string; role: "user" | "assistant"; text: string; time: string;
   sources?: Source[]; card?: Card | null; offerState?: OfferState;
 }
-export interface Reply { session_id: string; reply: string; card: Card | null; sources: Source[]; account: Account | null; offer_open: boolean }
+export interface Proof {
+  purchases: number; version: number;
+  events: { event: string; data: { paid_mobile_q?: number; paid_wallet_q?: number; pack_id?: string; reason?: string } }[];
+}
+export interface Reply { proof: Proof | null; session_id: string; reply: string; card: Card | null; sources: Source[]; account: Account | null; offer_open: boolean }
 
 export const QUICK_REPLIES = [
   "Balansım nə qədərdir?",

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import type { Account, Card, Msg } from "./lib/data";
+import type { Account, Card, Msg, Proof } from "./lib/data";
 import { ask, loadAccounts, nowTime, operatorText, uid } from "./lib/data";
 import HomeScreen from "./components/HomeScreen";
 import ChatScreen from "./components/ChatScreen";
@@ -54,6 +54,7 @@ export default function App() {
   const [backTo, setBackTo] = useState<"home" | "chat">("home");
   const [accounts, setAccounts] = useState<Record<string, Account> | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
+  const [proof, setProof] = useState<Proof | null>(null);
   const [fixture, setFixture] = useState("split");
   const [messages, setMessages] = useState<Msg[]>(() => [hello()]);
   const [typing, setTyping] = useState(false);
@@ -112,6 +113,7 @@ export default function App() {
           offerState: type === "offer" ? "pending" : undefined },
       ]);
       if (d.account) setAccount(d.account);
+      setProof(d.proof);
       if (d.card && (type === "success" || (d.card.type === "denied" && d.card.need_q)))
         setTimeout(() => setResult({ card: d.card!, closing: false }), 900);
     } catch (e) {
@@ -129,6 +131,7 @@ export default function App() {
   const reset = (name = fixture) => {
     if (busy.current || !accounts) return;
     session.current = null;
+    setProof(null);
     setFixture(name);
     setAccount(accounts[name]);
     setMessages([hello()]);
@@ -158,7 +161,7 @@ export default function App() {
         ) : view === "home" ? (
           <HomeScreen {...common} onOpenChat={() => setView("chat")} onQuickAction={(t) => { setView("chat"); send(t); }} />
         ) : (
-          <ChatScreen {...common} messages={messages} typing={typing} input={input} onInputChange={setInput}
+          <ChatScreen {...common} proof={proof} messages={messages} typing={typing} input={input} onInputChange={setInput}
             onSend={send} onReset={() => reset()} onOperator={prepareOperator} onBack={() => setView("home")} scrollRef={scrollRef} />
         )}
       </div>

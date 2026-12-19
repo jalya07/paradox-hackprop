@@ -1,7 +1,8 @@
 import type { RefObject } from "react";
-import type { Account, Msg } from "../lib/data";
+import type { Account, Msg, Proof } from "../lib/data";
 import { BrandMark, HelpCard, ThemeToggle } from "./Brand";
 import { BalanceBox, BalanceChip, FixtureSelect, TariffBadge } from "./BalanceBox";
+import ProofBox from "./ProofBox";
 import SourcesPanel from "./SourcesPanel";
 import ChatThread from "./ChatThread";
 import InputBar from "./InputBar";
@@ -9,7 +10,7 @@ import Logo from "./Logo";
 import { IconArrowLeft } from "./icons";
 
 export default function ChatScreen(p: {
-  account: Account; theme: "light" | "dark"; fixture: string; messages: Msg[]; typing: boolean; input: string;
+  account: Account; proof: Proof | null; theme: "light" | "dark"; fixture: string; messages: Msg[]; typing: boolean; input: string;
   onFixture: (v: string) => void; onToggleTheme: () => void; onTopUp: () => void; onBack: () => void; onOperator: () => void; onReset: () => void;
   onInputChange: (v: string) => void; onSend: (t: string) => void; scrollRef: RefObject<HTMLDivElement | null>;
 }) {
@@ -47,6 +48,7 @@ export default function ChatScreen(p: {
           </div>
           <BalanceBox account={p.account} onTopUp={p.onTopUp} />
           <FixtureSelect value={p.fixture} onChange={p.onFixture} />
+          <ProofBox proof={p.proof} />
           <SourcesPanel sources={sources} />
           <HelpCard onAsk={p.onOperator} />
         </aside>

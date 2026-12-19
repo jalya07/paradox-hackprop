@@ -122,7 +122,13 @@ def ui_message(body: PageMessage, req: Request):
         raise HTTPException(502, "practice service unavailable")
     result = bot.answer(turn, PRACTICE_URL)
     code, acc = account(turn, PRACTICE_URL)
+    code_r, report = request(PRACTICE_URL + "/practice/report", {"session_id": turn["session_id"]})
+    # Записи самого сервиса счетов: жюри видит, что реально произошло
+    proof = {"purchases": report["purchases"], "version": report["state"]["version"],
+             "events": [{"event": e["event"], "data": e["data"]} for e in report["events"]
+                        if e["event"] in ("activated", "rejected", "replay", "reply_missing")]} if code_r == 200 else None
     return {
+        "proof": proof,
         "session_id": turn["session_id"],
         "reply": result["reply"],
         "card": result.get("card"),

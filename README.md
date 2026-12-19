@@ -1,61 +1,100 @@
-# Doxie AI
+<div align="center">
 
-Fakturasız xətt abunəçiləri üçün Azərbaycan dilində süni intellekt köməkçisi. Paket seçir, hesabı yoxlayır, razılıqdan sonra paketi alır və balansdan niyə pul tutulduğunu tapmağa kömək edir.
+<img src="docs/banner.png" alt="Doxie AI" width="100%">
 
-**HackProp 2026, T15 PARADOX:** Jalə Həsənli (backend, AI, inteqrasiya), Dəniz Qəribli (dizayn, təqdimat)
+### Mobil abunəçi üçün Azərbaycan dilində danışan süni intellekt köməkçisi
 
-- Çat: https://paradox-hackprop-production.up.railway.app
-- API: `POST https://paradox-hackprop-production.up.railway.app/chat`
+[![Canlı sayt](https://img.shields.io/badge/Canlı_sayt-Aç-0f766e?style=for-the-badge)](https://paradox-hackprop-production.up.railway.app)
+[![HackProp 2026](https://img.shields.io/badge/HackProp_2026-T15_PARADOX-d97706?style=for-the-badge)](#komanda)
 
-![Ödəniş bölgüsü olan təklif](docs/offer.png)
+![Python](https://img.shields.io/badge/Python_3.13-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![Model](https://img.shields.io/badge/Model-GPT--6_Luna-111827)
+![Railway](https://img.shields.io/badge/Railway-0B0D0E?logo=railway&logoColor=white)
 
-## Nə bacarır?
+[Nə bacarır](#nə-bacarır) · [Necə işləyir](#necə-işləyir) · [Nəticələr](#nəticələr) · [İşə salmaq](#işə-salmaq) · [Komanda](#komanda)
 
-| İmkan | Necə işləyir |
-|---|---|
-| Paket alışı | Balansı, xətti və 95% qaydasını yoxlayır, ödənişi bölür, aydın razılıqdan sonra bir dəfə alır |
-| Dəstək | Balans, tarif, rominq və bağlı xətt üzrə addımlar verir, mənbə kodlarını göstərir |
-| **Pul niyə tutuldu?** (əlavə funksiya) | Məbləğə görə 30 ödənişli xidmət arasında uyğun gələni tapır, dayandırma SMS-ini və operator üçün mətni hazırlayır |
-| Növbəti ödəniş | Alışdan sonra yenilənmə məbləğini və çatışmayan vəsaiti göstərir |
-| Operatora mesaj | Söhbəti və hesabın vəziyyətini bir mesajda toplayır |
+<img src="docs/demo.gif" alt="Paket alışı və tutulmanın izahı" width="85%">
 
-## Əsas qərar: pulu süni intellekt yox, kod idarə edir
+</div>
 
+---
+
+## 💡 Problem
+
+Abunəçi balansından niyə pul getdiyini bilmir, oxşar paketləri qarışdırır və cavab üçün operator gözləyir. Adi çat-bot isə sadəcə mətn qaytarır.
+
+**Doxie problemi həll edir:** hesaba baxır, uyğun paketi tapır, razılıqdan sonra onu alır və itən qəpiyin səbəbini axtarır.
+
+## ✨ Nə bacarır
+
+| | İmkan | Nə edir |
+|:-:|---|---|
+| 🛒 | **Paket alışı** | Balansı, xətti və 95% qaydasını yoxlayır, ödənişi bölür, razılıqdan sonra bir dəfə alır |
+| 🔍 | **Pul niyə tutuldu?** | Məbləğə görə 30 ödənişli xidmət arasında uyğun gələni tapır və dayandırma SMS-ini hazırlayır |
+| ⏰ | **Növbəti ödəniş** | Yenilənəndə nə qədər tutulacağını və nə qədər çatmadığını əvvəlcədən deyir |
+| 🛟 | **Dəstək** | Rominq, bağlı xətt və balans üzrə addımlar verir, mənbəni göstərir |
+| 📋 | **Operatora mesaj** | Söhbəti və hesabın vəziyyətini bir mətndə toplayır |
+
+<table>
+<tr>
+<td width="50%"><img src="docs/offer.png" alt="Təklif"><br><sub><b>Təklif.</b> Hər balansdan nə qədər tutulacağı bir baxışda görünür</sub></td>
+<td width="50%"><img src="docs/charges.png" alt="Tutulmanın izahı"><br><sub><b>Pul niyə tutuldu?</b> Uyğun xidmətlər və onları dayandırmaq yolu</sub></td>
+</tr>
+<tr>
+<td><img src="docs/success.png" alt="Uğurlu alış"><br><sub><b>Nəticə.</b> Yeni qalıqlar və növbəti ödəniş</sub></td>
+<td><img src="docs/after.png" alt="Xidmətin qeydləri"><br><sub><b>Sübut.</b> Hesab xidmətinin öz qeydləri: neçə alış olub və nə tutulub</sub></td>
+</tr>
+</table>
+
+<div align="center">
+<img src="docs/mobile_home.png" width="24%" alt="Telefon, əsas səhifə">&nbsp;&nbsp;
+<img src="docs/mobile.png" width="24%" alt="Telefon, təklif">&nbsp;&nbsp;
+<img src="docs/mobile_dark.png" width="24%" alt="Telefon, qaranlıq mövzu">
+</div>
+
+## 🧠 Necə işləyir
+
+> **Əsas qərar:** süni intellekt anlayır və izah edir, pulu isə adi kod idarə edir.
+
+```mermaid
+flowchart LR
+    U([Müştəri]) --> S[Server]
+    S --> H[(Hesab xidməti)]
+    S --> R[Axtarış BM25<br>ən yaxın 6 bölmə]
+    H --> L{{Dil modeli<br>niyyət və mətn}}
+    R --> L
+    L --> K[Adi kod<br>qaydalar, məbləğ, razılıq]
+    K -->|yalnız aydın razılıqdan sonra| P[Alış]
+    K --> A([Cavab və mənbələr])
+    P --> A
 ```
-Müştəri mesajı
-   ├─ hesab xidməti: GET /account
-   ├─ axtarış (BM25): ən yaxın 6 bölmə
-   ▼
-Dil modeli: niyyəti müəyyən edir (cavab, təklif, təsdiq, imtina...) və mətni yazır
-   ▼
-Adi kod: qaydalar, məbləğlər, təklif, razılığın ikinci yoxlanması, POST /activate
-   ▼
-Cavab + mənbə kodları
-```
 
-- Model paketi özü ala bilmir. Alış yalnız qüvvədə olan təklif və aydın razılıq olduqda kodla icra edilir.
-- Təklif bir dəfə istifadə olunur. İmtina, yeni şərt və ya xəta onu ləğv edir.
-- Eyni `request_id` ikinci ödəniş yaratmır. Cavab itərsə, yenidən ödəmirik, hesabdakı qəbzi yoxlayırıq.
-- `account_token` modelə, brauzerə və jurnala ötürülmür.
-- Əsas model cavab verməsə, ehtiyat model işə düşür.
+**Təhlükəsizlik**
 
-## Məlumat necə seçilir?
+- 🔒 Model paketi özü ala bilmir, kod razılığı ikinci dəfə yoxlayır.
+- 🔁 Eyni sorğu ikinci ödəniş yaratmır. Cavab itərsə, yenidən ödəmirik, hesabdakı qəbzi yoxlayırıq.
+- 🙈 `account_token` modelə, brauzerə və jurnala ötürülmür.
+- 🧯 Əsas model cavab verməsə, ehtiyat model işə düşür.
 
-Bilik bazası kiçikdir, ona görə modelə bütöv verilir. Axtarış isə ən uyğun bölmələri göstərir. Ölçmə nəticəsi: təkcə axtarış lazımi bölməni halların 74%-ində ilk 6 nəticədə tapır, çünki bəzən cavab sualdan yox, hesabın vəziyyətindən asılıdır. Buna görə hər ikisindən istifadə edirik.
+**Niyə təkcə RAG yox?** Ölçdük: axtarış lazımi bölməni halların **74%**-ində tapır, çünki bəzən cavab sualdan yox, hesabın vəziyyətindən asılıdır. Baza kiçikdir, ona görə modelə bütöv verilir, axtarış isə istiqamət göstərir.
 
-## Sınaqlar
+## 📊 Nəticələr
 
-| Sınaq | Nəticə (19 dekabr 2026) |
-|---|---|
-| `check_public.py`, təşkilatçıların texniki yoxlaması | 18/18 |
-| `test_quality.py`, öz ssenarilərimiz | 31/31 |
-| `test_hard.py`, çətin hallar: səhv yazı, aldatma cəhdi, kobudluq | 25/26 |
-| `test_load.py`, 15 eyni vaxtda alış | 15/15, təkrar ödəniş yoxdur |
-| Orta cavab müddəti | təxminən 2,3 saniyə |
+<div align="center">
 
-Modelin cavabları bir qədər dəyişə bilər, ona görə nəticə hər işə salmada 1 ssenari fərqlənə bilər.
+| 18/18 | 31/31 | 25/26 | 15/15 | 2,3 san |
+|:-:|:-:|:-:|:-:|:-:|
+| təşkilatçıların texniki yoxlaması | öz ssenarilərimiz | çətin hallar və aldatma cəhdləri | eyni vaxtda alış, təkrar ödəniş yoxdur | orta cavab vaxtı |
 
-## İşə salmaq
+</div>
+
+<sub>19 dekabr 2026. Modelin cavabları bir qədər dəyişir, ona görə nəticə 1 ssenari fərqlənə bilər.</sub>
+
+## 🚀 İşə salmaq
 
 Python 3.13 və OpenAI API açarı lazımdır.
 
@@ -67,7 +106,8 @@ cp .env.example .env      # LLM_API_KEY dəyərini yazın
 sh start.sh               # http://127.0.0.1:8080
 ```
 
-Sınaqlar üçün ikinci terminalda `python test_quality.py` yazın. İnterfeys hazır yığılıb. Dəyişmək üçün: `cd frontend && npm ci && npm run build`.
+<details>
+<summary><b>Dəyişənlər və modelin parametrləri</b></summary>
 
 | Dəyişən | Təyinatı |
 |---|---|
@@ -77,9 +117,39 @@ Sınaqlar üçün ikinci terminalda `python test_quality.py` yazın. İnterfeys 
 | `LLM_MODEL`, `LLM_EFFORT` | `gpt-6-luna`, `low` |
 | `LLM_BACKUP` | `gpt-5.6-luna` |
 
-Digər parametrlər: cavab üçün ən çoxu 800 token, JSON formatı, vaxt həddi əsas model üçün 7, ehtiyat üçün 4 saniyə. Modelin təlimatları `app/prompt.md` və `app/llm.py` (`REMINDER`) fayllarındadır.
+Cavab ən çoxu 800 token, JSON formatı. Vaxt həddi əsas model üçün 7, ehtiyat üçün 4 saniyə. Modelin təlimatları: `app/prompt.md` və `app/llm.py` (`REMINDER`).
 
-## Fayllar
+</details>
+
+<details>
+<summary><b>API: POST /chat</b></summary>
+
+```json
+{"session_id": "s_1", "request_id": "r_1", "message": "28 günlük 3 GB əlavə internet al.", "account_token": "..."}
+```
+```json
+{"reply": "3 GB internet paketi 28 gün üçün 9 manatdır...", "source_ids": ["NET-01", "GEN-01", "HP-05"]}
+```
+
+</details>
+
+<details>
+<summary><b>Sınaqlar</b></summary>
+
+`sh start.sh` işləyərkən ikinci terminalda:
+
+```sh
+python check_public.py     # təşkilatçıların açıq ssenariləri
+python test_quality.py     # məna, mənbə, pul və vaxt
+python test_hard.py        # səhv yazı, aldatma, kobudluq
+python test_load.py        # 15 eyni vaxtda alış
+python test_search.py      # axtarışın dəqiqliyi
+```
+
+</details>
+
+<details>
+<summary><b>Layihənin quruluşu</b></summary>
 
 | Fayl | Məzmun |
 |---|---|
@@ -89,16 +159,28 @@ Digər parametrlər: cavab üçün ən çoxu 800 token, JSON formatı, vaxt həd
 | `app/llm.py`, `app/prompt.md` | Dil modeli və təlimatlar |
 | `app/kb.py`, `app/search.py` | Bilik bazası və axtarış |
 | `app/charges.py` | Tutulmanın mümkün səbəbləri |
-| `frontend/` | İnterfeysin mənbə kodu (React) |
+| `frontend/` | İnterfeysin mənbə kodu. Yığmaq: `npm ci && npm run build` |
 
-## Məhdudiyyətlər
+</details>
 
-- Hesab xidmətində tutulmaların tarixçəsi yoxdur, ona görə səbəb ehtimal kimi göstərilir.
-- Balans yükləmə və tarif dəyişikliyi icra edilmir, köməkçi yalnız qaydasını izah edir.
-- Söhbət yaddaşı serverdədir və server yenidən başladıqda silinir.
+## ⚠️ Məhdudiyyətlər
 
-## İstifadə olunan hazır işlər
+- Tutulmaların tarixçəsi hesab xidmətində yoxdur, ona görə səbəb ehtimal kimi göstərilir.
+- Balans yükləmə və tarif dəyişikliyi icra edilmir, Doxie yalnız yolunu izah edir.
+- Söhbət yaddaşı server yenidən başladıqda silinir.
 
-Təşkilatçıların başlanğıc paketi (`service.py`, `hp_client.py`, `kb/`, yoxlama skriptləri), FastAPI, Uvicorn, OpenAI SDK, React, Vite, Tailwind CSS, Inter şrifti. Axtarışda açıq BM25 düsturundan istifadə edilib. Kodun hazırlanmasında süni intellekt köməkçisindən (Claude) istifadə olunub.
+## Komanda
 
-Təşkilatçıların ilkin təlimatı: [KIT_README.md](KIT_README.md)
+| | Rol |
+|---|---|
+| **Jalə Həsənli** · [GitHub](https://github.com/jalya07) · [LinkedIn](https://linkedin.com/in/jalya-hesenli-35455535a) | Komanda lideri, backend, AI, inteqrasiya |
+| **Dəniz Qəribli** | Dizayn, loqo, təqdimat |
+
+<details>
+<summary><b>İstifadə olunan hazır işlər</b></summary>
+
+Təşkilatçıların başlanğıc paketi (`service.py`, `hp_client.py`, `kb/`, yoxlama skriptləri, [təlimat](KIT_README.md)), FastAPI, Uvicorn, OpenAI SDK, React, Vite, Tailwind CSS, Inter şrifti, açıq BM25 düsturu. Kodun hazırlanmasında süni intellekt köməkçisindən (Claude) istifadə olunub.
+
+</details>
+
+<div align="center"><sub>Loqonun sirri: Doxie-nin qulaqlarının arasında ₼ işarəsi gizlənib.</sub></div>
