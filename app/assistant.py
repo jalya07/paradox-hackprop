@@ -4,6 +4,7 @@ import threading
 from collections import OrderedDict
 
 from app import llm
+from app.charges import explain
 from app.purchase import PACKS, Offer, buy, check
 from hp_client import BASE, account
 
@@ -82,10 +83,27 @@ class Assistant:
         if action == "offer" and ai.get("pack_id") in PACKS:
             return self.make_offer(turn, s, acc, ai)
 
+        if action == "charge":
+            s.offer = None
+            amount = ai.get("charge_azn")
+            amount_q = round(amount * 100) if isinstance(amount, (int, float)) and amount > 0 else None
+            text, sources, card = explain(acc, amount_q, ai.get("charge_period"))
+            return say(text, *sources, card=card)
+
         # вопрос о другом пакете, отказ или уточнение: старое предложение больше не действует
         other_pack = s.offer and any(x in PACKS and x != s.offer.pack_id for x in ai["source_ids"])
         if action != "answer" or other_pack:
             s.offer = None
+        mentioned = [x for x in PACKS if x in ai["source_ids"]]
+        if action == "answer" and len(mentioned) > 1:  # сравнение: сразу видно, что доступно клиенту
+            items = []
+            for x in mentioned:
+                c = check(x, acc)
+                items.append({"pack_id": x, "gb": PACKS[x]["gb"], "days": PACKS[x]["days"], "price_q": c["price"],
+                              "reason": c["reason"], "missing_q": c.get("missing_q", 0)})
+            return say(ai["reply"], *ai["source_ids"], card={"type": "packs", "items": items})
+        if action == "cancel":
+            return denied(ai["reply"], *ai["source_ids"])
         return say(ai["reply"], *ai["source_ids"])
 
     def offer_text(self, offer):
@@ -121,9 +139,10 @@ class Assistant:
             return denied(f"Pulqabınıza toxunmuram. {name} {price}dır, mobil balansınızda {azn(c['missing_q'])} "
                        "çatmır. Əvvəlki təklif qüvvədə deyil və pul tutulmadı.", pack_id, "HP-05")
         if reason == "insufficient_funds":
-            return denied(f"{name} {p['days']} gün üçün {price}dır. Mobil balansınızda {azn(acc['mobile_q'])}, "
+            return say(f"{name} {p['days']} gün üçün {price}dır. Mobil balansınızda {azn(acc['mobile_q'])}, "
                        f"pulqabınızda {azn(acc['wallet_q'])} var, {azn(c['missing_q'])} çatmır. "
-                       "Paket alınmadı, pul tutulmadı.", pack_id, "HP-05")
+                       "Paket alınmadı, pul tutulmadı.", pack_id, "HP-05",
+                       card={"type": "denied", "need_q": p["price"]})
 
         s.offer = Offer(turn["request_id"], pack_id, acc["version"], c["mobile_q"], c["wallet_q"])
         sources = [pack_id, "GEN-01", "HP-05"]

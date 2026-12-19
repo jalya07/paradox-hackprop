@@ -81,6 +81,7 @@ def ui_message(body: PageMessage):
         "session_id": turn["session_id"],
         "reply": result["reply"],
         "card": result.get("card"),
+        "offer_open": bot.session(turn["session_id"]).offer is not None,
         "sources": [{"id": s, "title": KB[s]["title"], "text": KB[s]["text"]} for s in result["source_ids"]],
         "account": public_account(acc) if code == 200 else None,
     }

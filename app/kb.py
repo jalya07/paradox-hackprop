@@ -14,5 +14,14 @@ def load(*names):
     return rows
 
 
-KB = load("core", "policy")
-KB_TEXT = "\n".join(f"[{r['source_id']}] {r['title']}: {r['text']}" for r in KB.values())
+MAIN = load("core", "policy")
+# Платные подписки из дополнительной базы: нужны для «Почему списали деньги?»
+PAID = {k: r for k, r in load("optional").items() if k.startswith(("KIN-", "YAN-", "VAS-"))}
+KB = MAIN | PAID
+
+
+def as_text(rows):
+    return "\n".join(f"[{r['source_id']}] {r['title']}: {r['text']}" for r in rows.values())
+
+
+KB_TEXT = as_text(MAIN) + "\n\n## PAID SUBSCRIPTIONS (third-party services)\n" + as_text(PAID)

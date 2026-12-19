@@ -19,13 +19,20 @@ client = OpenAI(api_key=os.environ["LLM_API_KEY"], base_url=os.environ["LLM_BASE
 RULES = (Path(__file__).parent / "prompt.md").read_text(encoding="utf-8")
 SYSTEM = RULES + "\n\n## KNOWLEDGE BASE\n" + KB_TEXT
 
-ACTIONS = {"answer", "clarify", "offer", "confirm", "cancel", "refuse"}
+ACTIONS = {"answer", "clarify", "offer", "confirm", "cancel", "refuse", "charge"}
 
 
 # Коды для пакета, который сейчас активен у клиента
-MANAGE = {"NET-09": "stop renewal: NET-10, cancel at once: NET-11",
-          "NET-01": "stop renewal: NET-07, cancel at once: NET-29",
-          "NET-02": "stop renewal: NET-07, cancel at once: NET-29"}
+KEEP, LOSE = "remaining internet stays until the end of the period", "remaining internet is lost"
+MANAGE = {"NET-09": f"stop renewal (NET-10): {KEEP}; cancel at once (NET-11): {LOSE}",
+          "NET-01": f"stop renewal (NET-07): {KEEP}; cancel at once (NET-29): {LOSE}",
+          "NET-02": f"stop renewal (NET-07): {KEEP}; cancel at once (NET-29): {LOSE}"}
+# Короткое напоминание рядом с вопросом: то, что модель чаще всего забывает
+REMINDER = """BEFORE YOU ANSWER
+- Renewal or cancelling of the active pack: explain both ways from "sections" and cite both codes.
+- User is choosing an add-on by volume: if a tariff with the same volume exists, mention it too, with its price, duration and the fact that it replaces the current tariff. Say which one fits and cite both.
+- Money leaves the balance and the reason is unknown: action "charge", even if the amount is unknown.
+- Only facts from KNOWLEDGE BASE and ACCOUNT. Reply in Azerbaijani."""
 
 
 def account_text(acc):
@@ -41,7 +48,7 @@ def account_text(acc):
     return json.dumps({
         "tariff": acc["tariff"],
         "line_status": acc["line_status"],
-        "roaming": "on" if acc["roaming_active"] else "OFF, this is why the network abroad does not work",
+        "roaming": "aktiv" if acc["roaming_active"] else "söndürülüb",
         "mobile_azn": acc["mobile_q"] / 100,
         "wallet_azn": acc["wallet_q"] / 100,
         "active_addon_packs": packs,
@@ -51,7 +58,7 @@ def account_text(acc):
 
 def ask(history, acc, offer_text="none"):
     """history: список {"role": "user"/"assistant", "content": "..."}"""
-    state = f"ACCOUNT: {account_text(acc)}\nOPEN OFFER: {offer_text}"
+    state = f"ACCOUNT: {account_text(acc)}\nOPEN OFFER: {offer_text}\n\n{REMINDER}"
     messages = [{"role": "system", "content": SYSTEM},
                 *history[:-1],
                 {"role": "system", "content": state},

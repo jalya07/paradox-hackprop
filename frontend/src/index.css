@@ -1,0 +1,454 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+
+  --color-page: var(--t-page);
+  --color-surface: var(--t-surface);
+  --color-line: var(--t-line);
+  --color-line-strong: var(--t-line-strong);
+  --color-ink: var(--t-ink);
+  --color-ink-soft: var(--t-ink-soft);
+  --color-brand: var(--t-brand);
+  --color-brand-dark: var(--t-brand-dark);
+  --color-accent: var(--t-accent);
+  --color-ok: var(--t-ok);
+  --color-ok-bg: var(--t-ok-bg);
+  --color-ok-line: var(--t-ok-line);
+  --color-ok-strong: var(--t-ok-strong);
+  --color-err: var(--t-err);
+  --color-err-bg: var(--t-err-bg);
+  --color-err-line: var(--t-err-line);
+  --color-err-strong: var(--t-err-strong);
+  --color-chip: var(--t-chip);
+  --color-online: var(--t-online);
+  --color-field: var(--t-field);
+  --color-dot: var(--t-dot);
+}
+
+/* ---------- Light theme (default) ---------- */
+:root {
+  color-scheme: light;
+  --t-page: #f5f6f8;
+  --t-surface: #ffffff;
+  --t-line: #e5e7eb;
+  --t-line-strong: #d1d5db;
+  --t-ink: #111827;
+  --t-ink-soft: #6b7280;
+  --t-brand: #0f766e;
+  --t-brand-dark: #0d625b;
+  --t-accent: #0f766e;
+  --t-ok: #166534;
+  --t-ok-bg: #dcfce7;
+  --t-ok-line: #bbf7d0;
+  --t-ok-strong: #166534;
+  --t-err: #991b1b;
+  --t-err-bg: #fee2e2;
+  --t-err-line: #fecaca;
+  --t-err-strong: #991b1b;
+  --t-chip: #f0fdfa;
+  --t-online: #16a34a;
+  --t-field: #f5f6f8;
+  --t-dot: #9ca3af;
+
+  /* pixel-art: empty wallet (muted, theme-aware) */
+  --t-wallet-line: #4b5563;
+  --t-wallet-body: #9ca3af;
+  --t-wallet-shade: #6b7280;
+  --t-wallet-hole: #374151;
+  --t-wallet-shine: #e5e7eb;
+  --t-dust: #9ca3af;
+
+  /* pixel-art: small teal items (phone / wallet mini icons) */
+  --t-pxw-line: #115e59;
+  --t-pxw-body: #0f766e;
+  --t-pxw-clasp: #14b8a6;
+  --t-pxw-shine: #5eead4;
+
+  /* pixel-art: subtle paw prints */
+  --t-paw: #d5dae1;
+}
+
+/* ---------- Dark theme ---------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --t-page: #0f172a;
+  --t-surface: #1e293b;
+  --t-line: #334155;
+  --t-line-strong: #475569;
+  --t-ink: #f8fafc;
+  --t-ink-soft: #94a3b8;
+  --t-brand: #0f766e;
+  --t-brand-dark: #0d625b;
+  --t-accent: #14b8a6;
+  --t-ok: #86efac;
+  --t-ok-bg: #064e3b;
+  --t-ok-line: #14532d;
+  --t-ok-strong: #22c55e;
+  --t-err: #fca5a5;
+  --t-err-bg: #450a0a;
+  --t-err-line: #7f1d1d;
+  --t-err-strong: #ef4444;
+  --t-chip: rgba(20, 184, 166, 0.12);
+  --t-online: #22c55e;
+  --t-field: #0f172a;
+  --t-dot: #64748b;
+
+  --t-wallet-line: #94a3b8;
+  --t-wallet-body: #64748b;
+  --t-wallet-shade: #475569;
+  --t-wallet-hole: #1e293b;
+  --t-wallet-shine: #94a3b8;
+  --t-dust: #94a3b8;
+
+  --t-pxw-line: #99f6e4;
+  --t-pxw-body: #14b8a6;
+  --t-pxw-clasp: #f0fdfa;
+  --t-pxw-shine: #0f766e;
+
+  --t-paw: #3b4a63;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background-color: var(--t-page);
+  color: var(--t-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: #99f6e4;
+  color: #134e4a;
+}
+[data-theme="dark"] ::selection {
+  background-color: #0f766e;
+  color: #f0fdfa;
+}
+
+/* Smooth cross-fade while the theme switches (applied briefly from JS) */
+.theme-switching,
+.theme-switching * {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    fill 0.25s ease !important;
+}
+
+/* Subtle dot-grid texture for app canvases (flat, themed) */
+.chat-dots {
+  background-color: var(--t-page);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Ccircle cx='1.3' cy='1.3' r='1.3' fill='%23e2e5e9'/%3E%3C/svg%3E");
+  background-size: 18px 18px;
+}
+[data-theme="dark"] .chat-dots {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Ccircle cx='1.3' cy='1.3' r='1.3' fill='%231e293b'/%3E%3C/svg%3E");
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+}
+
+/* ---------- Screen / overlay transitions ---------- */
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from-x, 28px));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.screen-in {
+  animation: screen-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.overlay-in {
+  animation: overlay-in 0.25s ease-out both;
+}
+
+@keyframes overlay-pop {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.overlay-pop {
+  animation: overlay-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---------- Message / card motion ---------- */
+@keyframes msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.msg-in {
+  animation: msg-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.card-in {
+  animation: card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes dot-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+.typing-dot {
+  animation: dot-bounce 1.1s ease-in-out infinite;
+}
+
+@keyframes value-flash {
+  0% {
+    background-color: var(--t-ok-bg);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+.value-flash {
+  animation: value-flash 1.3s ease-out both;
+  border-radius: 4px;
+}
+
+/* ---------- Pixel-art life ---------- */
+@keyframes coin-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.anim-pop {
+  animation: coin-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes coin-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+.anim-float {
+  animation: coin-float 3s ease-in-out infinite;
+  transform-box: fill-box;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+.anim-bob {
+  animation: bob 2.6s ease-in-out infinite;
+}
+
+@keyframes spark {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+.anim-spark {
+  animation: spark 1.8s ease-in-out infinite;
+}
+
+@keyframes dust-drift {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translate(0, 0);
+  }
+  50% {
+    opacity: 0.65;
+    transform: translate(0.8px, -1.2px);
+  }
+}
+.anim-dust {
+  animation: dust-drift 2.6s ease-in-out infinite;
+  transform-box: fill-box;
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(6px, -8px);
+  }
+}
+.anim-drift {
+  animation: drift 9s ease-in-out infinite;
+}
+
+/* ---------- Top-up: coin drops into the piggy bank ---------- */
+@keyframes coin-drop {
+  0% {
+    transform: translateY(-76px);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  60% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  78% {
+    transform: translateY(7px) scaleY(0.55);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(7px) scaleY(0.55);
+    opacity: 0;
+  }
+}
+.anim-coin-drop {
+  animation: coin-drop 0.72s cubic-bezier(0.5, 0.05, 1, 0.5) both;
+}
+
+@keyframes piggy-bounce {
+  0%,
+  58% {
+    transform: none;
+  }
+  70% {
+    transform: translateY(2px) scaleY(0.95) scaleX(1.03);
+  }
+  84% {
+    transform: translateY(-1px) scaleY(1.03);
+  }
+  100% {
+    transform: none;
+  }
+}
+.piggy-bounce {
+  animation: piggy-bounce 0.72s ease-out both;
+  transform-origin: 50% 100%;
+}
+
+/* ---------- Chat: paw-print typing indicator ---------- */
+@keyframes paw-step {
+  0%,
+  55%,
+  100% {
+    opacity: 0.2;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+  35% {
+    opacity: 0.7;
+    transform: translateY(0);
+  }
+}
+.paw-step {
+  animation: paw-step 1.3s ease-in-out infinite;
+}
+
+/* ---------- Insufficient screen: fly buzzing out of the crack ---------- */
+@keyframes fly-buzz {
+  0% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(7px, -6px);
+  }
+  40% {
+    transform: translate(15px, -2px);
+  }
+  60% {
+    transform: translate(9px, -11px);
+  }
+  80% {
+    transform: translate(3px, -5px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+.anim-fly {
+  animation: fly-buzz 3.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

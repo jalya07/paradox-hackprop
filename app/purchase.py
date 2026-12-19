@@ -1,3 +1,4 @@
+"""Деньги и покупки. Здесь нет ИИ: все решения принимает обычный код."""
 from dataclasses import dataclass
 
 from hp_client import BASE, account, activate
