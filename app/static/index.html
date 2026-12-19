@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xətt köməkçisi</title>
+<style>
+/* Цвета и размеры: дизайн меняем здесь */
+:root {
+  --ink: #15211f; --muted: #5d6b68; --line: #dde3e1; --page: #eef1f0; --panel: #fff;
+  --brand: #0b5d51; --brand-dark: #084439; --mine: #dcebe7;
+  --balance: #0b5d51; --wallet: #e0992a; --bad: #a83a24; --radius: 10px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100dvh; background: var(--page); color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--wallet); outline-offset: 2px; }
+.app { height: 100%; max-width: 1080px; margin: auto; display: grid; grid-template-columns: 300px 1fr; background: var(--panel); }
+
+/* Счёт */
+.account { background: var(--brand-dark); color: #fff; padding: 24px 20px; display: flex; flex-direction: column; gap: 20px; overflow: auto; }
+.account h1 { font-size: 18px; margin: 0; }
+.sum { font-size: 34px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.account small, .row span:first-child { color: #b4cfc8; }
+.account small { display: block; font-size: 14px; }
+.sum.second { font-size: 22px; }
+.rows { border-top: 1px solid #2b6357; }
+.row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #2b6357; font-size: 15px; }
+.row span:last-child { text-align: right; }
+.row.warn span:last-child { color: #ffc46b; font-weight: 600; }
+.demo { order: 9; margin-top: auto; font-size: 14px; }
+.demo select { width: 100%; margin-top: 4px; padding: 9px; border-radius: 8px; border: 1px solid #2b6357; background: var(--brand); color: #fff; }
+
+/* Чат */
+.chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#log { flex: 1; overflow: auto; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.msg { max-width: min(560px, 90%); }
+.msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.me { align-self: flex-end; background: var(--mine); padding: 10px 14px; border-radius: var(--radius) var(--radius) 2px var(--radius); }
+.bot { align-self: flex-start; }
+.wait { color: var(--muted); }
+
+.sources { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.sources button { border: 1px solid var(--line); background: none; border-radius: 6px; padding: 3px 8px; font-size: 13px; color: var(--muted); }
+.sources button[aria-expanded=true] { border-color: var(--brand); color: var(--brand); }
+.source { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: var(--page); font-size: 14px; }
+.source b { display: block; }
+
+.card { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-top: 10px; }
+.card header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 20px; font-weight: 650; }
+.card .note { color: var(--muted); font-size: 14px; font-weight: 400; }
+.bar { display: flex; gap: 3px; height: 12px; margin: 16px 0 10px; }
+.bar i { border-radius: 3px; }
+.split { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.split span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; background: var(--c); }
+.actions { display: flex; gap: 8px; margin-top: 16px; }
+.actions button { flex: 1; min-height: 44px; border-radius: 8px; border: 1px solid var(--line); background: none; font-weight: 600; }
+.actions .yes { background: var(--brand); border-color: var(--brand); color: #fff; }
+.actions button:disabled { opacity: .45; cursor: default; }
+.card.success { background: #f1f7f5; border-color: var(--brand); }
+.card.denied { display: inline-block; padding: 6px 12px; color: var(--bad); border-color: var(--bad); font-size: 14px; font-weight: 600; }
+
+.quick { display: flex; gap: 8px; padding: 0 24px 12px; overflow-x: auto; }
+.quick button { white-space: nowrap; border: 1px solid var(--line); background: none; border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+form { display: flex; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--line); }
+form input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border: 1px solid #9aa8a4; border-radius: 8px; background: #fff; }
+form button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--brand); color: #fff; font-weight: 600; }
+form button:disabled { opacity: .5; }
+
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .account { padding: 12px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+  .account h1 { align-self: center; }
+  .demo { order: 0; margin: 0; min-width: 0; }
+  .demo span { display: none; }
+  .sum, .sum.second { font-size: 22px; }
+  .rows { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; padding-top: 4px; }
+  .row { border: 0; padding: 2px 0; gap: 6px; font-size: 13px; }
+  #log { padding: 16px; }
+  .quick { padding: 0 16px 10px; }
+  form { padding: 10px 16px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="account" aria-label="Hesabınız">
+    <h1>Xətt köməkçisi</h1>
+    <label class="demo"><span>Sınaq hesabı</span><select id="fixture" aria-label="Sınaq hesabı"></select></label>
+    <div><small>Mobil balans</small><div class="sum" id="mobile"></div></div>
+    <div><small>Pulqabı</small><div class="sum second" id="wallet"></div></div>
+    <div class="rows" id="rows"></div>
+  </aside>
+  <main class="chat">
+    <div id="log" aria-live="polite"></div>
+    <div class="quick" id="quick"></div>
+    <form id="form">
+      <input id="text" autocomplete="off" maxlength="1000" placeholder="Sualınızı yazın" aria-label="Mesaj">
+      <button id="send">Göndər</button>
+    </form>
+  </main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const NAMES = { split: "6 ₼ balans, 5 ₼ pulqabı", standard: "15 ₼ balans", exact: "4 ₼ balans", wallet: "Yalnız pulqabı",
+  low: "Vəsait azdır", blocked: "Bağlı xətt", weekly: "Həftəlik paket var", offline: "Rominq söndürülüb",
+  used94: "6 GB, 94% istifadə", used95: "6 GB, 95% istifadə", reject_once: "Alış rədd edilir", lost_once: "Cavab itir" };
+const TARIFFS = { "DM-02": "DigiMax Həftəlik", "DM-03": "DigiMax 3 GB", "DM-04": "DigiMax 5 GB", "DM-05": "DigiMax 10 GB" };
+const PACKS = { "NET-09": "2 GB", "NET-01": "3 GB", "NET-02": "6 GB" };
+const QUICK = ["28 günlük 3 GB paketi al", "Həftəlik 2 GB neçəyədir?", "Paketim yenilənməsin", "Xaricdə şəbəkə yoxdur"];
+let accounts = {}, session = null, busy = false;
+
+const money = q => (q / 100).toFixed(2).replace(".", ",").replace(",00", "") + " ₼";
+function el(tag, cls, text) {              // textContent: чужой HTML не выполнится
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function showAccount(a) {
+  $("mobile").textContent = money(a.mobile_q);
+  $("wallet").textContent = money(a.wallet_q);
+  const pack = a.packs.at(-1);
+  const rows = [["Tarif", TARIFFS[a.tariff] || a.tariff],
+    ["Xətt", a.line_status === "active" ? "Açıq" : "Bağlı", a.line_status !== "active"],
+    ["Rominq", a.roaming_active ? "Aktiv" : "Söndürülüb"],
+    ["Paket", pack ? `${PACKS[pack.pack_id]}, ${pack.used_pct}%` : "Yoxdur"]];
+  $("rows").replaceChildren(...rows.map(([name, value, warn]) => {
+    const r = el("div", "row" + (warn ? " warn" : ""));
+    r.append(el("span", "", name), el("span", "", value));
+    return r;
+  }));
+}
+function splitLine(name, q, color) {
+  const d = el("div", "split"), s = el("span", "", name);
+  s.style.setProperty("--c", color);
+  d.append(s, el("b", "", money(q)));
+  return d;
+}
+function card(c) {
+  if (c.type === "denied") return el("div", "card denied", "Pul tutulmadı");
+  const box = el("div", "card " + c.type), head = el("header");
+  head.append(el("span", "", `${c.gb} GB, ${c.days} gün`));
+  if (c.type === "success") {
+    head.append(el("span", "note", "Aktivdir"));
+    box.append(head, splitLine("Mobil balansda qaldı", c.mobile_q, "var(--balance)"),
+      splitLine("Pulqabında qaldı", c.wallet_q, "var(--wallet)"));
+    return box;
+  }
+  head.append(el("span", "", money(c.price_q)));
+  const bar = el("div", "bar");
+  for (const [q, color] of [[c.mobile_q, "var(--balance)"], [c.wallet_q, "var(--wallet)"]])
+    if (q) { const i = el("i"); i.style.cssText = `flex:${q};background:${color}`; bar.append(i); }
+  const actions = el("div", "actions"), no = el("button", "", "İmtina"), yes = el("button", "yes", "Təsdiq edirəm");
+  no.onclick = () => send("Xeyr, imtina edirəm");
+  yes.onclick = () => send("Bəli, təsdiq edirəm");
+  actions.append(no, yes);
+  box.append(head, el("div", "note", "Avtomatik yenilənir. Tarifiniz dəyişmir."), bar,
+    splitLine("Mobil balansdan", c.mobile_q, "var(--balance)"),
+    splitLine("Pulqabından", c.wallet_q, "var(--wallet)"), actions);
+  return box;
+}
+function sources(list) {
+  const wrap = el("div"), row = el("div", "sources"), detail = el("div", "source");
+  detail.hidden = true;
+  for (const s of list) {
+    const b = el("button", "", s.id);
+    b.title = s.title;
+    b.setAttribute("aria-expanded", "false");
+    b.onclick = () => {
+      const open = b.getAttribute("aria-expanded") === "true";
+      row.querySelectorAll("button").forEach(x => x.setAttribute("aria-expanded", "false"));
+      b.setAttribute("aria-expanded", String(!open));
+      detail.hidden = open;
+      detail.replaceChildren(el("b", "", s.title), document.createTextNode(s.text));
+      if (!open) detail.scrollIntoView({ block: "nearest" });
+    };
+    row.append(b);
+  }
+  wrap.append(row, detail);
+  return wrap;
+}
+function add(cls, text) {
+  const m = el("div", "msg " + cls);
+  m.append(el("p", "", text));
+  $("log").append(m);
+  $("log").scrollTop = $("log").scrollHeight;
+  return m;
+}
+async function send(message) {
+  if (busy || !message.trim()) return;
+  busy = $("send").disabled = true;
+  document.querySelectorAll(".actions button").forEach(b => b.disabled = true);  // старая карточка больше не действует
+  add("me", message);
+  const wait = add("bot wait", "Yazır…");
+  try {
+    const r = await fetch("/ui/message", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, session_id: session, fixture: $("fixture").value }) });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    session = d.session_id;
+    wait.remove();
+    const m = add("bot", d.reply);
+    if (d.card) m.append(card(d.card));
+    if (d.sources.length) m.append(sources(d.sources));
+    if (d.account) showAccount(d.account);
+  } catch {
+    wait.remove();
+    add("bot", "Bağlantı kəsildi. Alış təsdiqləmisinizsə, əvvəlcə balansınızı soruşun, sonra yenidən cəhd edin.");
+  }
+  busy = $("send").disabled = false;
+  $("log").scrollTop = $("log").scrollHeight;
+}
+function reset() {
+  session = null;
+  $("log").replaceChildren();
+  showAccount(accounts[$("fixture").value]);
+  add("bot", "Salam! İnternet paketi seçməyə, hesabınızı yoxlamağa və xətlə bağlı problemi həll etməyə kömək edirəm.");
+}
+$("form").onsubmit = e => {
+  e.preventDefault();
+  if (busy) return;
+  const t = $("text").value;
+  $("text").value = "";
+  send(t);
+};
+let current = "split";
+$("fixture").onchange = () => {
+  if (busy) { $("fixture").value = current; return; }
+  current = $("fixture").value;
+  reset();
+};
+$("quick").append(...QUICK.map(q => {
+  const b = el("button", "", q);
+  b.type = "button";
+  b.onclick = () => send(q);
+  return b;
+}));
+fetch("/ui/accounts").then(r => r.json()).then(a => {
+  accounts = a;
+  $("fixture").append(...Object.keys(NAMES).filter(k => a[k]).map(k => new Option(NAMES[k], k)));
+  reset();
+});
+</script>
+</body>
+</html>

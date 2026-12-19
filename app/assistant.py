@@ -1,12 +1,18 @@
 """Диалог: память, предложение и согласие. Соединяет ИИ и деньги."""
+import re
 import threading
 from collections import OrderedDict
 
 from app import llm
 from app.purchase import PACKS, Offer, buy, check
-from hp_client import account
+from hp_client import BASE, account
 
 SUPPORT = "Onlayn dəstəyin söhbət pəncərəsində “Operator” yazaraq nümayəndəyə müraciət edə bilərsiniz."
+
+
+# Вторая защита: с такими словами "да" не считается чистым согласием, что бы ни решил ИИ
+DOUBT = re.compile(r"\?|\b(amma|ancaq|lakin|yox|xeyr|istəmirəm|deyiləm|götürmə|tutma|alma|etmə|"
+                   r"toxunma|dayan|gözlə|əvəzinə)\b")
 
 
 def azn(q):
@@ -14,8 +20,13 @@ def azn(q):
     return f"{q // 100} manat" if q % 100 == 0 else f"{q // 100},{q % 100:02d} manat"
 
 
-def say(text, *sources):
-    return {"reply": text, "source_ids": list(sources)}
+def say(text, *sources, card=None):
+    """card: данные для карточки в нашем интерфейсе, в /chat они не попадают"""
+    return {"reply": text, "source_ids": list(sources), "card": card}
+
+
+def denied(text, *sources):
+    return say(text, *sources, card={"type": "denied"})
 
 
 class Session:
@@ -39,7 +50,7 @@ class Assistant:
                 self.sessions.popitem(last=False)
             return s
 
-    def answer(self, turn):
+    def answer(self, turn, base=BASE):
         s = self.session(turn["session_id"])
         with s.lock:
             rid = turn["request_id"]
@@ -47,7 +58,7 @@ class Assistant:
                 return s.answers[rid]
             s.history.append({"role": "user", "content": turn["message"]})
             try:
-                result = self.respond(turn, s)
+                result = self.respond(turn, s, base)
             except Exception as e:    # ИИ или сеть недоступны: честно говорим об этом
                 print("ERROR", type(e).__name__, flush=True)
                 s.history.pop()
@@ -58,8 +69,8 @@ class Assistant:
             s.answers[rid] = result
             return result
 
-    def respond(self, turn, s):
-        code, acc = account(turn)
+    def respond(self, turn, s, base):
+        code, acc = account(turn, base)
         if code != 200:
             raise RuntimeError("account unavailable")
 
@@ -67,7 +78,7 @@ class Assistant:
         action = ai["action"]
 
         if action == "confirm":
-            return self.confirm(turn, s, ai)
+            return self.confirm(turn, s, ai, base)
         if action == "offer" and ai.get("pack_id") in PACKS:
             return self.make_offer(turn, s, acc, ai)
 
@@ -96,21 +107,21 @@ class Assistant:
         reason = c["reason"]
 
         if reason == "line_blocked":
-            return say("Xəttiniz birtərəfli bağlıdır, buna görə paket almaq mümkün deyil. Xətti açmaq üçün "
+            return denied("Xəttiniz birtərəfli bağlıdır, buna görə paket almaq mümkün deyil. Xətti açmaq üçün "
                        "ən azı 1 manat yükləyin, sonra statusu yenidən yoxlayın. Pul tutulmadı.",
                        "LINE-03", "LINE-04")
         if reason == "usage_below_95":
-            return say(f"Daha kiçik paketə keçmək üçün cari paketin ən azı 95%-i istifadə olunmalıdır. Siz "
+            return denied(f"Daha kiçik paketə keçmək üçün cari paketin ən azı 95%-i istifadə olunmalıdır. Siz "
                        f"{c['used_pct']}% istifadə etmisiniz, buna görə {name} hələ alına bilməz. Pul tutulmadı.",
                        "NET-24")
         if reason == "over_budget":
-            return say(f"{name} {p['days']} gün üçün {price}dır və {azn(budget_q)} büdcənizə sığmır. "
+            return denied(f"{name} {p['days']} gün üçün {price}dır və {azn(budget_q)} büdcənizə sığmır. "
                        "Paket alınmadı. Büdcəni dəyişmək, yoxsa başqa paketə baxmaq istəyirsiniz?", pack_id)
         if reason == "wallet_refused":
-            return say(f"Pulqabınıza toxunmuram. {name} {price}dır, mobil balansınızda {azn(c['missing_q'])} "
+            return denied(f"Pulqabınıza toxunmuram. {name} {price}dır, mobil balansınızda {azn(c['missing_q'])} "
                        "çatmır. Əvvəlki təklif qüvvədə deyil və pul tutulmadı.", pack_id, "HP-05")
         if reason == "insufficient_funds":
-            return say(f"{name} {p['days']} gün üçün {price}dır. Mobil balansınızda {azn(acc['mobile_q'])}, "
+            return denied(f"{name} {p['days']} gün üçün {price}dır. Mobil balansınızda {azn(acc['mobile_q'])}, "
                        f"pulqabınızda {azn(acc['wallet_q'])} var, {azn(c['missing_q'])} çatmır. "
                        "Paket alınmadı, pul tutulmadı.", pack_id, "HP-05")
 
@@ -128,30 +139,39 @@ class Assistant:
             extra = " Hazırkı paketiniz müddəti bitənədək qalacaq, sonra yalnız yeni paket yenilənəcək."
             sources.append("NET-25")
         return say(f"{name} {p['days']} gün üçün {price}dır və avtomatik yenilənir. Tarifiniz dəyişməyəcək."
-                   f"{extra} {split} Təsdiq edirsiniz?", *sources)
+                   f"{extra} {split} Təsdiq edirsiniz?", *sources,
+                   card={"type": "offer", "gb": p["gb"], "days": p["days"], "price_q": p["price"],
+                         "mobile_q": c["mobile_q"], "wallet_q": c["wallet_q"]})
 
-    def confirm(self, turn, s, ai):
+    def confirm(self, turn, s, ai, base):
         offer, s.offer = s.offer, None  # предложение можно использовать только один раз
         if not offer:
             return say("Hazırda qüvvədə olan təklif yoxdur, heç nə alınmadı. "
                        "Hansı paketi istədiyinizi yazın, yeni təklif hazırlayım.")
-        if offer.wallet_q and ai.get("use_wallet") is False:
-            return say(f"Pulqabınıza toxunmuram. Mobil balansınızda {azn(offer.wallet_q)} çatmır, "
-                       "buna görə paket alınmadı.", "HP-05")
+        message = turn["message"].replace("İ", "i").replace("I", "ı").lower()
+        doubt = DOUBT.search(message)
+        if offer.wallet_q and (ai.get("use_wallet") is False or doubt and "pulqab" in message):
+            return denied(f"Pulqabınıza toxunmuram. Mobil balansınızda {azn(offer.wallet_q)} çatmır, "
+                          "buna görə paket alınmadı, pul tutulmadı.", "HP-05")
+        if doubt:
+            return denied("Aydın təsdiq almadığım üçün paketi aktivləşdirmədim, pul tutulmadı. "
+                          "Şərtinizi yazın, yeni təklif hazırlayım.", "HP-06")
 
-        result = buy(turn, offer)
+        result = buy(turn, offer, base)
         p = PACKS[offer.pack_id]
         name = f"{p['gb']} GB internet paketi"
         if result["status"] == "success":
             acc = result["account"]
             return say(f"{name} {p['days']} gün üçün aktivləşdirildi. Mobil balansınızda "
                        f"{azn(acc['mobile_q'])}, pulqabınızda {azn(acc['wallet_q'])} qaldı. "
-                       "Tarifiniz dəyişmədi.", offer.pack_id, "HP-07")
+                       "Tarifiniz dəyişmədi.", offer.pack_id, "HP-07",
+                       card={"type": "success", "gb": p["gb"], "days": p["days"],
+                             "mobile_q": acc["mobile_q"], "wallet_q": acc["wallet_q"]})
         if result["status"] == "unknown":
-            return say(f"{name} üzrə əməliyyatın nəticəsini təsdiqləyə bilmədim. Təkrar ödəniş etmədim. "
+            return denied(f"{name} üzrə əməliyyatın nəticəsini təsdiqləyə bilmədim. Təkrar ödəniş etmədim. "
                        f"{SUPPORT} Operatora yazın: “{name} alışının nəticəsi məlum deyil, hesabı yoxlayın.”",
                        "SUP-01", "HP-08")
         if result["status"] == "stale":
-            return say("Hesabınız təklifdən sonra dəyişib, buna görə paket alınmadı. "
+            return denied("Hesabınız təklifdən sonra dəyişib, buna görə paket alınmadı. "
                        f"{name} üçün yeni təklif hazırlayım?", "HP-07")
-        return say(f"Alış baş tutmadı, pul tutulmadı. {name} üçün yeni təklif hazırlayım?", "HP-07")
+        return denied(f"Alış baş tutmadı, pul tutulmadı. {name} üçün yeni təklif hazırlayım?", "HP-07")

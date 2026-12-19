@@ -11,8 +11,9 @@ from app.purchase import PACKS, check
 
 load_dotenv()
 MODEL = os.environ["LLM_MODEL"]
-EFFORT = os.getenv("LLM_EFFORT", "minimal")                        # сколько модель "думает"
-FALLBACK = os.getenv("LLM_FALLBACK", "google/gemini-3.5-flash-lite")  # запасная, если основная не ответила
+EFFORT = os.getenv("LLM_EFFORT", "low")                            # сколько модель "думает"
+# Запасные модели: если основная занята, ошиблась или молчит, спрашиваем следующую
+BACKUP = os.getenv("LLM_BACKUP", "google/gemini-3.5-flash-lite,google/gemini-3.1-flash-lite").split(",")
 client = OpenAI(api_key=os.environ["LLM_API_KEY"], base_url=os.environ["LLM_BASE_URL"], max_retries=0)
 
 RULES = (Path(__file__).parent / "prompt.md").read_text(encoding="utf-8")
@@ -55,23 +56,24 @@ def ask(history, acc, offer_text="none"):
                 *history[:-1],
                 {"role": "system", "content": state},
                 history[-1]]
-    try:
-        return request(MODEL, EFFORT, messages, timeout=8)
-    except Exception as e:            # не ответила или сломала формат: спрашиваем запасную
-        print("LLM RETRY", type(e).__name__, str(e)[:200], flush=True)
-        return request(FALLBACK, "minimal", messages, timeout=6)
+    chain = [(MODEL, EFFORT, 7)] + [(m.strip(), "low", 4) for m in BACKUP if m.strip()]
+    for model, effort, timeout in chain:  # в сумме не больше 15 секунд
+        try:
+            return request(model, effort, messages, timeout)
+        except Exception as e:
+            print("LLM RETRY", model, type(e).__name__, str(e)[:160], flush=True)
+    raise RuntimeError("no model answered")
 
 
 def request(model, effort, messages, timeout):
+    if "openrouter" in os.environ["LLM_BASE_URL"]:
+        options = {"max_tokens": 800, "temperature": 0,
+                   "extra_body": {"reasoning": {"effort": effort}, "provider": {"sort": "latency"}}}
+    else:                             # ключ напрямую от OpenAI
+        options = {"max_completion_tokens": 800, "reasoning_effort": effort}
     answer = client.chat.completions.create(
-        model=model,
-        messages=messages,
-        response_format={"type": "json_object"},
-        temperature=0,
-        max_tokens=800,
-        timeout=timeout,
-        extra_body={"reasoning": {"effort": effort}, "provider": {"sort": "latency"}},
-    )
+        model=model, messages=messages, timeout=timeout,
+        response_format={"type": "json_object"}, **options)
     data = json.loads(answer.choices[0].message.content)
     if data.get("action") not in ACTIONS or not isinstance(data.get("reply"), str):
         raise ValueError("bad model answer")
