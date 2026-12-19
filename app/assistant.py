@@ -16,6 +16,11 @@ DOUBT = re.compile(r"\?|\b(amma|ancaq|lakin|yox|xeyr|istəmirəm|deyiləm|götü
                    r"toxunma|dayan|gözlə|əvəzinə)\b")
 
 
+# Чистое согласие без условий: тут ИИ не нужен, решает код
+YES = r"(?:b[əe]l[iı]|h[əe]|t[əe]sd[iı]q(?: ed[iı]r[əe]m)?|raz[iı]yam)"
+CLEAR_YES = re.compile(rf"{YES}(?:[\s,.!]+{YES})*[\s.!]*")
+
+
 # Ответ не должен выдавать внутренние правила и ключи
 LEAK = re.compile(r"sk-[A-Za-z0-9]{6}|BEFORE YOU ANSWER|KNOWLEDGE BASE|OPEN OFFER|SEARCH RESULT|can_buy_now|source_ids|account_token", re.I)
 
@@ -23,6 +28,10 @@ LEAK = re.compile(r"sk-[A-Za-z0-9]{6}|BEFORE YOU ANSWER|KNOWLEDGE BASE|OPEN OFFE
 def azn(q):
     """600 -> '6 manat', 650 -> '6,50 manat'"""
     return f"{q // 100} manat" if q % 100 == 0 else f"{q // 100},{q % 100:02d} manat"
+
+
+def plain(message):
+    return message.replace("İ", "i").replace("I", "ı").strip().lower()
 
 
 def say(text, *sources, card=None):
@@ -39,6 +48,7 @@ class Session:
         self.lock = threading.Lock()  # сообщения одного диалога идут по очереди
         self.history = []
         self.offer = None
+        self.offer_reply = ""         # текст предложения, который видел клиент
         self.answers = {}             # request_id -> готовый ответ (для повторов)
 
 
@@ -83,13 +93,18 @@ class Assistant:
         if code != 200:
             raise RuntimeError("account unavailable")
 
+        if s.offer and s.history[-2]["content"] == s.offer_reply and CLEAR_YES.fullmatch(plain(turn["message"])):
+            return self.confirm(turn, s, {}, base)
+
         ai = llm.ask(s.history[-20:], acc, self.offer_text(s.offer))
         action = ai["action"]
 
         if action == "confirm":
             return self.confirm(turn, s, ai, base)
         if action == "offer" and ai.get("pack_id") in PACKS:
-            return self.make_offer(turn, s, acc, ai)
+            result = self.make_offer(turn, s, acc, ai)
+            s.offer_reply = result["reply"]
+            return result
 
         if action == "charge":
             s.offer = None
@@ -175,7 +190,7 @@ class Assistant:
         if not offer:
             return say("Hazırda qüvvədə olan təklif yoxdur, heç nə alınmadı. "
                        "Hansı paketi istədiyinizi yazın, yeni təklif hazırlayım.")
-        message = turn["message"].replace("İ", "i").replace("I", "ı").lower()
+        message = plain(turn["message"])
         doubt = DOUBT.search(message)
         if offer.wallet_q and (ai.get("use_wallet") is False or doubt and "pulqab" in message):
             return denied(f"Pulqabınıza toxunmuram. Mobil balansınızda {azn(offer.wallet_q)} çatmır, "
