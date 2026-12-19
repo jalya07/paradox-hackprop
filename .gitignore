@@ -4,6 +4,7 @@
 __pycache__/
 *.sqlite3*
 .DS_Store
-*.zipa.txt
-b.txt
+*.zip
 result.txt
+a.txt
+b.txt
