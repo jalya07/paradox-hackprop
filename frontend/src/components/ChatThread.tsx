@@ -2,12 +2,13 @@ import { useState } from "react";
 import type { ReactNode, RefObject } from "react";
 import type { Card, Msg, Source } from "../lib/data";
 import { money } from "../lib/data";
-import { PawPrint, PixelDoxie } from "./PixelArt";
+import Logo from "./Logo";
+import { PawPrint } from "./PixelArt";
 import { IconCheckCircle, IconDoc, IconReceipt, IconRefresh, IconWallet, IconWifi, IconXCircle } from "./icons";
 
 function Avatar() {
   return (
-    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand"><PixelDoxie width={19} /></div>
+    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand text-white"><Logo size={23} stroke={54} /></div>
   );
 }
 

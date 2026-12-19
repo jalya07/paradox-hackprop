@@ -5,7 +5,7 @@ import { BalanceBox, BalanceChip, FixtureSelect, TariffBadge } from "./BalanceBo
 import SourcesPanel from "./SourcesPanel";
 import ChatThread from "./ChatThread";
 import InputBar from "./InputBar";
-import { PixelDoxie } from "./PixelArt";
+import Logo from "./Logo";
 import { IconArrowLeft } from "./icons";
 
 export default function ChatScreen(p: {
@@ -24,7 +24,7 @@ export default function ChatScreen(p: {
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-2 border-b border-line bg-surface px-3 py-2.5 lg:hidden">
         {back}
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand"><PixelDoxie width={21} /></span>
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand text-white"><Logo size={25} stroke={52} /></span>
         <div className="min-w-0">
           <div className="truncate text-[14px] font-bold leading-tight">Doxie AI</div>
           <div className="flex items-center gap-1 text-[11px] font-medium text-ink-soft"><span className="h-1.5 w-1.5 rounded-full bg-online" /> Onlayn</div>

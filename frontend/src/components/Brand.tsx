@@ -1,12 +1,12 @@
 import { IconHeadset, IconMoon, IconSun } from "./icons";
-import { PixelDoxie } from "./PixelArt";
+import Logo from "./Logo";
 
 export function BrandMark({ className = "h-9 w-9" }: { className?: string }) {
   return (
     <span
-      className={`flex shrink-0 items-center justify-center rounded-[10px] bg-brand ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-[10px] bg-brand text-white ${className}`}
     >
-      <PixelDoxie width={24} />
+      <Logo size={28} />
     </span>
   );
 }
