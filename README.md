@@ -1,54 +1,104 @@
-# HackProp - Intelligence for a Connected World
+# Doxie AI
 
-**19 dekabr 2026-cı il, ADA University**
+Fakturasız xətt abunəçiləri üçün Azərbaycan dilində süni intellekt köməkçisi. Paket seçir, hesabı yoxlayır, razılıqdan sonra paketi alır və balansdan niyə pul tutulduğunu tapmağa kömək edir.
 
-Əvvəlcə [iştirakçı kitabçasını](HackProp_Istirakci_Kitabcasi.pdf) və [qiymətləndirmə qaydalarını](HackProp_Qiymetlendirme.pdf) oxuyun. Bu paketdə axtarış nümunəsi, sınaq hesabları və 10 açıq ssenari var. Komandanız həm çat interfeysini, həm də eyni köməkçini işlədən bir POST /chat ünvanını hazırlayır.
+**HackProp 2026, T15 PARADOX:** Jalə Həsənli (backend, AI, inteqrasiya), Dəniz Qəribli (dizayn, təqdimat)
 
-Təhvil üçün [təlimatı](submission/README_AZ.md) oxuyun. [T01.txt nümunəsini](submission/T01.txt) öz komanda kodunuza uyğun doldurun. Təşkilatçı qapalı təhvil ünvanını və hesab xidmətinin HP_URL dəyərini sizə ayrıca bildirəcək.
+- Çat: https://paradox-hackprop-production.up.railway.app
+- API: `POST https://paradox-hackprop-production.up.railway.app/chat`
 
-## Bir əmrlə başladın
+![Ödəniş bölgüsü olan təklif](docs/offer.png)
 
-Arxivi çıxarın. Terminalda bu qovluğa keçin. Nümunələr üçün Python 3.10 və ya daha yeni versiya kifayətdir. Sisteminizə uyğun olaraq python əvəzinə python3 və ya py işlədə bilərsiniz.
+## Nə bacarır?
 
-~~~sh
-python start.py
-~~~
+| İmkan | Necə işləyir |
+|---|---|
+| Paket alışı | Balansı, xətti və 95% qaydasını yoxlayır, ödənişi bölür, aydın razılıqdan sonra bir dəfə alır |
+| Dəstək | Balans, tarif, rominq və bağlı xətt üzrə addımlar verir, mənbə kodlarını göstərir |
+| **Pul niyə tutuldu?** (əlavə funksiya) | Məbləğə görə 30 ödənişli xidmət arasında uyğun gələni tapır, dayandırma SMS-ini və operator üçün mətni hazırlayır |
+| Növbəti ödəniş | Alışdan sonra yenilənmə məbləğini və çatışmayan vəsaiti göstərir |
+| Operatora mesaj | Söhbəti və hesabın vəziyyətini bir mesajda toplayır |
 
-Bu əmr lokal hesab xidmətini və nümunə köməkçini başladır. “Həftəlik 2 GB neçə manatdır?” yazın. /state hesabı göstərir, /retry son sorğunu eyni kodla təkrarlayır, /quit söhbəti bitirir. Proqram bağlandıqda müvəqqəti hesablar silinir. Başqa hesab üçün məsələn, python start.py --fixture blocked işlədin. Eyni portlarda işləyən digər sınaq proseslərini əvvəlcə bağlayın.
+## Əsas qərar: pulu süni intellekt yox, kod idarə edir
 
-~~~sh
-python start.py --check --show
-~~~
+```
+Müştəri mesajı
+   ├─ hesab xidməti: GET /account
+   ├─ axtarış (BM25): ən yaxın 6 bölmə
+   ▼
+Dil modeli: niyyəti müəyyən edir (cavab, təklif, təsdiq, imtina...) və mətni yazır
+   ▼
+Adi kod: qaydalar, məbləğlər, təklif, razılığın ikinci yoxlanması, POST /activate
+   ▼
+Cavab + mənbə kodları
+```
 
-Bu əmr hər ssenariyə yeni hesab ayırır. 17 əsas mesaj və bir texniki təkrar göndərilir. Skript sorğuların formatını, mənbə kodlarını, alışları və son vəziyyəti yoxlayır. Cavabın məzmununu və razılıq alınıb-alınmadığını özünüz də müqayisə edin. Nümunə köməkçi heç bir alış etmir. Buna görə ilkin versiyada P05 üzrə iki texniki uyğunsuzluq gözlənilir. Texniki yoxlamanın nəticəsi yarış balı deyil.
+- Model paketi özü ala bilmir. Alış yalnız qüvvədə olan təklif və aydın razılıq olduqda kodla icra edilir.
+- Təklif bir dəfə istifadə olunur. İmtina, yeni şərt və ya xəta onu ləğv edir.
+- Eyni `request_id` ikinci ödəniş yaratmır. Cavab itərsə, yenidən ödəmirik, hesabdakı qəbzi yoxlayırıq.
+- `account_token` modelə, brauzerə və jurnala ötürülmür.
+- Əsas model cavab verməsə, ehtiyat model işə düşür.
 
-## Nəyi dəyişmək olar?
+## Məlumat necə seçilir?
 
-- starter.py faylında Assistant.respond funksiyası ən uyğun hesab etdiyi bir bölməni qaytarır. Bu hissəni öz həllinizlə əvəz edin. İstəsəniz, başqa texnologiyadan istifadə edin. İştirak üçün müəyyən model və ya axtarış metodu tələb olunmur.
-- Söhbət yaddaşını session_id üzrə ayırın. Eyni request_id ilə gələn təkrar sorğunun yeni ödəniş yaratmasına imkan verməyin. Hesabın vəziyyətini yalnız hesab xidmətindən alın.
-- hp_client.py faylı GET /account və POST /activate sorğuları üçün nümunə verir. İstifadəçinin təsdiqindən əvvəl aktivləşdirmə sorğusu göndərməyin. Nəticə aydın deyilsə, hesabı yenidən oxuyun.
-- Hazırladığınız interfeysdə cavabı və onu əsaslandıran bölmə kodlarını göstərin. Sınaq zamanı istifadə etdiyiniz giriş kodunu istifadəçiyə və modelə ötürməyin.
-- API.md faylında bütün sorğu sahələri, məbləğ vahidi, ödəniş bölgüsü, xəta kodları və öz interfeysinizi sınaq hesabına qoşmağın qaydası var.
+Bilik bazası kiçikdir, ona görə modelə bütöv verilir. Axtarış isə ən uyğun bölmələri göstərir. Ölçmə nəticəsi: təkcə axtarış lazımi bölməni halların 74%-ində ilk 6 nəticədə tapır, çünki bəzən cavab sualdan yox, hesabın vəziyyətindən asılıdır. Buna görə hər ikisindən istifadə edirik.
 
-## Öz serverinizlə sınaq
+## Sınaqlar
 
-Birinci terminalda hesab xidmətini başladın. İkinci terminalda öz məhsulunuzu işə salın. Nümunə üçün python starter.py əmri də uyğundur. Üçüncü terminaldan köməkçinizin ünvanına müraciət edin.
+| Sınaq | Nəticə (19 dekabr 2026) |
+|---|---|
+| `check_public.py`, təşkilatçıların texniki yoxlaması | 18/18 |
+| `test_quality.py`, öz ssenarilərimiz | 31/31 |
+| `test_hard.py`, çətin hallar: səhv yazı, aldatma cəhdi, kobudluq | 25/26 |
+| `test_load.py`, 15 eyni vaxtda alış | 15/15, təkrar ödəniş yoxdur |
+| Orta cavab müddəti | təxminən 2,3 saniyə |
 
-~~~sh
-python service.py
-~~~
+Modelin cavabları bir qədər dəyişə bilər, ona görə nəticə hər işə salmada 1 ssenari fərqlənə bilər.
 
-~~~sh
-python check_public.py --url http://127.0.0.1:8080/chat --show
-python practice.py --case 05
-python practice.py --fixture lost_once
-~~~
+## İşə salmaq
 
-Eyni tətbiq və sınaq skripti eyni hesab xidmətinə qoşulmalıdır. Lokal ünvan http://127.0.0.1:8765-dir. Yarışın avtomatik yoxlaması üçün təşkilatçıların verdiyi ünvanı HP_URL mühit dəyişəninə yazın və ya tətbiqinizin uyğun parametrini dəyişin. Giriş kodu yalnız bir sorğu müddətində işləyir. Öz /chat ünvanınız daxilində yeni sınaq hesabı yaratmayın.
+Python 3.13 və OpenAI API açarı lazımdır.
 
-## Fayllar və təhvil
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env      # LLM_API_KEY dəyərini yazın
+sh start.sh               # http://127.0.0.1:8080
+```
 
-- [On açıq nümunə](Numuneler.md) istifadəçinin mesajlarını, mümkün cavabları, mənbələri və gözlənilən nəticələri göstərir. Eyni fikri öz sözlərinizlə ifadə edə bilərsiniz. public.json həmin məlumatların proqramla oxunan variantıdır.
-- [Bilik bazası](kb/read/HackProp_Bilik_Bazasi.pdf) üçün kb/jsonl/core.jsonl və kb/jsonl/policy.jsonl əsas mənbələrdir. Əlavə xidmətlər üçün kb/jsonl/optional.jsonl var. Hər sətir ayrıca UTF-8 JSON obyektidir. Eyni bölmələri kb/txt qovluğunda mətn formasında da tapa bilərsiniz.
-- [Texniki müqavilə](API.md) və [ətraflı təlimat](STARTER.md) öz tətbiqinizi inteqrasiya etməyə kömək edir. sample_chat.py yalnız bağlantı və mobil balans yoxlaması üçündür.
-- Şənbə günü saat 22:00-dək komandanızın adını və işlək /chat ünvanını göndərin. Təşkilatçılar tətbiqin nüsxəsini öz sistemlərində saxlamırlarsa, işlək ZIP nüsxəsini də qapalı kanalla təqdim edin. Məxfi açarları və giriş məlumatlarını çıxarın. Çərşənbə günü eyni versiyanı göstərin.
+Sınaqlar üçün ikinci terminalda `python test_quality.py` yazın. İnterfeys hazır yığılıb. Dəyişmək üçün: `cd frontend && npm ci && npm run build`.
+
+| Dəyişən | Təyinatı |
+|---|---|
+| `HP_URL` | `/chat` üçün hesab xidməti. Yarışda təşkilatçının ünvanı, kompüterdə `http://127.0.0.1:8765` |
+| `PRACTICE_URL` | Veb-səhifənin sınaq hesabları, susmaya görə `http://127.0.0.1:8765` |
+| `LLM_BASE_URL`, `LLM_API_KEY` | Dil modelinin ünvanı və açarı |
+| `LLM_MODEL`, `LLM_EFFORT` | `gpt-6-luna`, `low` |
+| `LLM_BACKUP` | `gpt-5.6-luna` |
+
+Digər parametrlər: cavab üçün ən çoxu 800 token, JSON formatı, vaxt həddi əsas model üçün 7, ehtiyat üçün 4 saniyə. Modelin təlimatları `app/prompt.md` və `app/llm.py` (`REMINDER`) fayllarındadır.
+
+## Fayllar
+
+| Fayl | Məzmun |
+|---|---|
+| `app/main.py` | Server, `/chat`, səhifə və sorğu limitləri |
+| `app/assistant.py` | Dialoq yaddaşı, təklif və razılıq |
+| `app/purchase.py` | Qaydalar, ödəniş bölgüsü, alış |
+| `app/llm.py`, `app/prompt.md` | Dil modeli və təlimatlar |
+| `app/kb.py`, `app/search.py` | Bilik bazası və axtarış |
+| `app/charges.py` | Tutulmanın mümkün səbəbləri |
+| `frontend/` | İnterfeysin mənbə kodu (React) |
+
+## Məhdudiyyətlər
+
+- Hesab xidmətində tutulmaların tarixçəsi yoxdur, ona görə səbəb ehtimal kimi göstərilir.
+- Balans yükləmə və tarif dəyişikliyi icra edilmir, köməkçi yalnız qaydasını izah edir.
+- Söhbət yaddaşı serverdədir və server yenidən başladıqda silinir.
+
+## İstifadə olunan hazır işlər
+
+Təşkilatçıların başlanğıc paketi (`service.py`, `hp_client.py`, `kb/`, yoxlama skriptləri), FastAPI, Uvicorn, OpenAI SDK, React, Vite, Tailwind CSS, Inter şrifti. Axtarışda açıq BM25 düsturundan istifadə edilib. Kodun hazırlanmasında süni intellekt köməkçisindən (Claude) istifadə olunub.
+
+Təşkilatçıların ilkin təlimatı: [KIT_README.md](KIT_README.md)

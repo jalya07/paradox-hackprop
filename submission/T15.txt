@@ -1,0 +1,4 @@
+team=T15
+name=PARADOX
+url=https://paradox-hackprop-production.up.railway.app/chat
+build=T15.zip
