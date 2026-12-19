@@ -1,7 +1,8 @@
 import type { Account } from "../lib/data";
 import { BrandMark, ThemeToggle } from "./Brand";
 import { BalanceBox, FixtureSelect, TariffBadge } from "./BalanceBox";
-import { PixelCoinSingle, PixelDoxie, PixelPiggyMini, PixelSignalMini, PixelWalletMini } from "./PixelArt";
+import Mascot from "./Mascot";
+import { PixelCoinSingle, PixelPiggyMini, PixelSignalMini, PixelWalletMini } from "./PixelArt";
 import { IconChevronRight } from "./icons";
 
 const CAPABILITIES = [
@@ -30,7 +31,7 @@ export default function HomeScreen(p: {
 
         <div className="mt-4 rounded-xl border border-line bg-surface p-4 lg:mt-6 lg:p-5">
           <div className="flex items-center gap-4 lg:gap-6">
-            <div className="anim-bob shrink-0"><PixelDoxie width={72} /></div>
+            <div className="anim-bob shrink-0"><Mascot className="h-24 lg:h-32" /></div>
             <div className="min-w-0 flex-1 rounded-lg border border-line bg-page px-3.5 py-3 lg:px-4">
               <p className="text-[15.5px] leading-relaxed">
                 <span className="font-bold">Salam! Mən Doxie.</span>{" "}
@@ -69,7 +70,7 @@ export default function HomeScreen(p: {
     <div className="pointer-events-none absolute inset-x-0 bottom-5 z-20 hidden justify-center lg:flex px-4">
       <button type="button" onClick={p.onOpenChat}
         className="pointer-events-auto flex items-center gap-3 rounded-full bg-brand py-2.5 pl-3 pr-6 text-white shadow-[0_10px_28px_rgba(15,23,42,0.22)] transition-all hover:-translate-y-0.5 hover:bg-brand-dark active:scale-[.98]">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-dark"><span className="anim-bob block"><PixelDoxie width={27} /></span></span>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white"><Mascot head className="h-[26px]" /></span>
         <span className="text-left">
           <span className="block text-[16px] font-bold leading-tight">Doxie AI ilə çat</span>
           <span className="block text-[13px] font-medium text-white/80">Onlayn, bir neçə saniyəyə cavab</span>

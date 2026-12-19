@@ -17,7 +17,7 @@ from pydantic import BaseModel, StringConstraints
 
 from app.assistant import Assistant
 from app.kb import KB
-from hp_client import account, request
+from hp_client import BASE, account, request
 
 ROOT = Path(__file__).resolve().parent
 ACCOUNTS = json.loads((ROOT.parent / "accounts.json").read_text(encoding="utf-8"))
@@ -90,7 +90,10 @@ def public_account(acc):
 
 @app.get("/health")
 def health():
-    return {"ok": True}
+    # 401 без токена значит, что сервис счетов из HP_URL отвечает
+    code, _ = request(BASE + "/account", timeout=5)
+    local = "127.0.0.1" in BASE or "localhost" in BASE
+    return {"ok": True, "account_service": "local" if local else "organizer", "reachable": code == 401}
 
 
 @app.post("/chat")

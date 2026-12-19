@@ -183,4 +183,4 @@ Təşkilatçıların başlanğıc paketi (`service.py`, `hp_client.py`, `kb/`, y
 
 </details>
 
-<div align="center"><sub>Loqonun sirri: Doxie-nin qulaqlarının arasında ₼ işarəsi gizlənib.</sub></div>
+<div align="center"><sub>Doxie-nin medalyonunda və çat loqosunda qulaqlarının arasında ₼ işarəsi var.</sub></div>
