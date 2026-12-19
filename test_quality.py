@@ -74,7 +74,7 @@ def run(case):
         reply = low(result["reply"])
         log.append(f"    > {text}\n    < {result['reply']} {result['source_ids']}")
         problems += [f"нет «{m}»" for m in must if not re.search(m, reply)]
-        problems += [f"нет источника {s}" for s in sources if s not in result["source_ids"]]
+        problems += [f"нет источника {s}" for s in sources if not set(s.split("/")) & set(result["source_ids"])]
         problems += [f"лишнее «{f}»" for f in forbidden if re.search(f, reply)]
     made = request(BASE + "/practice/report", {"session_id": sid})[1]["purchases"]
     if made != purchases:
@@ -82,14 +82,19 @@ def run(case):
     return name, problems, log, times
 
 
-with ThreadPoolExecutor(1) as pool:
-    results = list(pool.map(run, CASES))
-times = sorted(t for r in results for t in r[3])
-for name, problems, log, _ in results:
-    if problems:
-        print(f"ERR {name}: {'; '.join(problems)}")
-        print("\n".join(log))
-good = sum(not r[1] for r in results)
-speed = sum(5 * min(1, max(0, (15 - t) / 12)) for t in times) / len(times)
-print(f"\n{llm.MODEL} ({llm.EFFORT}): {good}/{len(results)} сценариев, "
-      f"среднее {sum(times) / len(times):.1f} c, максимум {times[-1]:.1f} c, скорость ~{speed:.2f}/5")
+def main(cases):
+    with ThreadPoolExecutor(1) as pool:
+        results = list(pool.map(run, cases))
+    times = sorted(t for r in results for t in r[3])
+    for name, problems, log, _ in results:
+        if problems:
+            print(f"ERR {name}: {'; '.join(problems)}")
+            print("\n".join(log))
+    good = sum(not r[1] for r in results)
+    speed = sum(5 * min(1, max(0, (15 - t) / 12)) for t in times) / len(times)
+    print(f"\n{llm.MODEL} ({llm.EFFORT}): {good}/{len(results)} сценариев, "
+          f"среднее {sum(times) / len(times):.1f} c, максимум {times[-1]:.1f} c, скорость ~{speed:.2f}/5")
+
+
+if __name__ == "__main__":
+    main(CASES)

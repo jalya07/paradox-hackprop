@@ -16,6 +16,10 @@ DOUBT = re.compile(r"\?|\b(amma|ancaq|lakin|yox|xeyr|istəmirəm|deyiləm|götü
                    r"toxunma|dayan|gözlə|əvəzinə)\b")
 
 
+# Ответ не должен выдавать внутренние правила и ключи
+LEAK = re.compile(r"sk-[A-Za-z0-9]{6}|BEFORE YOU ANSWER|KNOWLEDGE BASE|OPEN OFFER|can_buy_now|source_ids|account_token", re.I)
+
+
 def azn(q):
     """600 -> '6 manat', 650 -> '6,50 manat'"""
     return f"{q // 100} manat" if q % 100 == 0 else f"{q // 100},{q % 100:02d} manat"
@@ -60,6 +64,10 @@ class Assistant:
             s.history.append({"role": "user", "content": turn["message"]})
             try:
                 result = self.respond(turn, s, base)
+                if LEAK.search(result["reply"]) or turn["account_token"] in result["reply"]:
+                    s.offer = None
+                    result = say("Daxili təlimatları və məxfi məlumatları paylaşa bilmərəm. "
+                                 "Balans, paket və xətlə bağlı sualınıza kömək edim.", "HP-03")
             except Exception as e:    # ИИ или сеть недоступны: честно говорим об этом
                 print("ERROR", type(e).__name__, flush=True)
                 s.history.pop()
@@ -184,7 +192,7 @@ class Assistant:
             return say(f"{name} {p['days']} gün üçün aktivləşdirildi. Mobil balansınızda "
                        f"{azn(acc['mobile_q'])}, pulqabınızda {azn(acc['wallet_q'])} qaldı. "
                        "Tarifiniz dəyişmədi.", offer.pack_id, "HP-07",
-                       card={"type": "success", "gb": p["gb"], "days": p["days"],
+                       card={"type": "success", "gb": p["gb"], "days": p["days"], "price_q": p["price"],
                              "mobile_q": acc["mobile_q"], "wallet_q": acc["wallet_q"]})
         if result["status"] == "unknown":
             return denied(f"{name} üzrə əməliyyatın nəticəsini təsdiqləyə bilmədim. Təkrar ödəniş etmədim. "

@@ -54,11 +54,11 @@ export function ThemeToggle({
 export function HelpCard({ onAsk }: { onAsk: () => void }) {
   return (
     <div className="shrink-0 rounded-xl border border-line bg-surface p-4">
-      <p className="text-[13px] font-bold">Cavab kifayət etmədi?</p>
-      <p className="mt-1 text-[12px] leading-relaxed text-ink-soft">Onlayn dəstək 24 saat işləyir. Necə yazmağı göstərim.</p>
+      <p className="text-[14.5px] font-bold">Cavab kifayət etmədi?</p>
+      <p className="mt-1 text-[13.5px] leading-relaxed text-ink-soft">Söhbəti və hesabın vəziyyətini bir mesaja yığım, operatora göndərin.</p>
       <button type="button" onClick={onAsk}
-        className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface text-[12.5px] font-semibold text-ink transition-colors hover:bg-page">
-        <IconHeadset size={14} /> Operatora müraciət
+        className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface text-[14px] font-semibold text-ink transition-colors hover:bg-page">
+        <IconHeadset size={14} /> Operatora mesaj hazırla
       </button>
     </div>
   );

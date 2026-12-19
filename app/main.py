@@ -1,6 +1,9 @@
 """Сервер. Запуск: uvicorn app.main:app --port 8080"""
 import json
 import os
+import threading
+import time
+from collections import defaultdict, deque
 from pathlib import Path
 from typing import Annotated
 
@@ -8,8 +11,8 @@ from dotenv import load_dotenv
 
 load_dotenv()  # до импорта hp_client: он читает HP_URL при запуске
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, StringConstraints
 
 from app.assistant import Assistant
@@ -42,6 +45,45 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 bot = Assistant()
 
 
+@app.middleware("http")
+async def protect(req: Request, call_next):
+    """Слишком большие запросы отклоняем, к ответам добавляем защитные заголовки."""
+    size = req.headers.get("content-length", "0")
+    if not size.isdigit() or int(size) > 65536:
+        return JSONResponse({"error": "too_large"}, 413)
+    res = await call_next(req)
+    res.headers["X-Content-Type-Options"] = "nosniff"
+    res.headers["X-Frame-Options"] = "DENY"
+    res.headers["Referrer-Policy"] = "no-referrer"
+    res.headers["Cache-Control"] = "no-store"
+    return res
+
+
+class Limit:
+    """Не больше count запросов за seconds. Бережёт деньги на ИИ, если ссылку найдут чужие."""
+
+    def __init__(self, count, seconds):
+        self.count, self.seconds = count, seconds
+        self.hits, self.lock = defaultdict(deque), threading.Lock()
+
+    def ok(self, key):
+        now = time.monotonic()
+        with self.lock:
+            if len(self.hits) > 5000:
+                self.hits.clear()
+            q = self.hits[key]
+            while q and now - q[0] > self.seconds:
+                q.popleft()
+            if len(q) >= self.count:
+                return False
+            q.append(now)
+            return True
+
+
+# Только для нашей страницы. /chat не ограничиваем: туда приходит автопроверка
+per_visitor, for_everyone = Limit(20, 60), Limit(600, 3600)
+
+
 def public_account(acc):
     return {k: acc[k] for k in ("tariff", "line_status", "roaming_active", "mobile_q", "wallet_q", "packs")}
 
@@ -68,8 +110,11 @@ def ui_accounts():
 
 
 @app.post("/ui/message")
-def ui_message(body: PageMessage):
+def ui_message(body: PageMessage, req: Request):
     """Тот же ассистент. Ключ доступа остаётся на сервере и в браузер не уходит."""
+    visitor = req.headers.get("x-real-ip") or (req.client.host if req.client else "?")
+    if not per_visitor.ok(visitor) or not for_everyone.ok("all"):
+        raise HTTPException(429, "too many messages")
     data = {"message": body.message}
     data |= {"session_id": body.session_id} if body.session_id else {"fixture": body.fixture}
     code, turn = request(PRACTICE_URL + "/practice/turn", data)

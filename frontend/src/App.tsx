@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import type { Account, Card, Msg } from "./lib/data";
-import { ask, loadAccounts, nowTime, uid } from "./lib/data";
+import { ask, loadAccounts, nowTime, operatorText, uid } from "./lib/data";
 import HomeScreen from "./components/HomeScreen";
 import ChatScreen from "./components/ChatScreen";
 import TopUpScreen from "./components/TopUpScreen";
@@ -114,11 +114,12 @@ export default function App() {
       if (d.account) setAccount(d.account);
       if (d.card && (type === "success" || (d.card.type === "denied" && d.card.need_q)))
         setTimeout(() => setResult({ card: d.card!, closing: false }), 900);
-    } catch {
+    } catch (e) {
+      const limit = e instanceof Error && e.message === "limit";
       setMessages((prev) => [
         ...prev.map((m) => m.offerState === "pending" ? { ...m, offerState: "expired" as const } : m),
         { id: uid(), role: "assistant", time: nowTime(),
-          text: "Bağlantı kəsildi. Alış təsdiqləmisinizsə, əvvəlcə balansınızı soruşun, sonra yenidən cəhd edin." },
+          text: limit ? "Çox sayda mesaj göndərildi. Bir dəqiqə sonra yenidən yazın." : "Bağlantı kəsildi. Alış təsdiqləmisinizsə, əvvəlcə balansınızı soruşun, sonra yenidən cəhd edin." },
       ]);
     }
     setTyping(false);
@@ -134,6 +135,12 @@ export default function App() {
     setResult(null);
   };
 
+  const prepareOperator = () => {
+    if (!account) return;
+    setMessages((prev) => [...prev, { id: uid(), role: "assistant", time: nowTime(),
+      text: "Mesaj hazırdır. Onlayn dəstəyin söhbət pəncərəsində “Operator” yazın və bu mətni göndərin.",
+      card: { type: "charges", items: [], operator: operatorText(prev, account) } }]);
+  };
   const openTopUp = () => {
     if (view !== "topup") setBackTo(view);
     setView("topup");
@@ -152,7 +159,7 @@ export default function App() {
           <HomeScreen {...common} onOpenChat={() => setView("chat")} onQuickAction={(t) => { setView("chat"); send(t); }} />
         ) : (
           <ChatScreen {...common} messages={messages} typing={typing} input={input} onInputChange={setInput}
-            onSend={send} onReset={() => reset()} onBack={() => setView("home")} scrollRef={scrollRef} />
+            onSend={send} onReset={() => reset()} onOperator={prepareOperator} onBack={() => setView("home")} scrollRef={scrollRef} />
         )}
       </div>
       {result && <ResultScreen card={result.card} account={account} closing={result.closing} onClose={closeResult}

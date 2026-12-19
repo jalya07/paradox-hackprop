@@ -75,7 +75,7 @@ export default function TopUpScreen({
         >
           <IconArrowLeft size={15} />
         </button>
-        <span className="text-[14px] font-bold">Yükləməni hesabla</span>
+        <span className="text-[15.5px] font-bold">Yükləməni hesabla</span>
         <div className="ml-auto">
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
         </div>
@@ -104,14 +104,14 @@ export default function TopUpScreen({
             <h1 className="text-[20px] font-extrabold tracking-tight">
               Nə qədər yükləyim?
             </h1>
-            <p className="mx-auto mt-1.5 max-w-[320px] text-[12.5px] leading-relaxed text-ink-soft">
+            <p className="mx-auto mt-1.5 max-w-[320px] text-[14px] leading-relaxed text-ink-soft">
               Məbləği seçin, xəttin neçə gün aktiv qalacağını göstərim.
             </p>
           </div>
 
           <div className="mt-3 flex min-h-[64px] items-center justify-center" aria-live="polite">
             {landed && (
-              <p key={landed.key} className="msg-in rounded-xl border border-ok-line bg-ok-bg px-4 py-2.5 text-center text-[13px] font-semibold leading-relaxed text-ok">
+              <p key={landed.key} className="msg-in rounded-xl border border-ok-line bg-ok-bg px-4 py-2.5 text-center text-[14.5px] font-semibold leading-relaxed text-ok">
                 {activeDays(landed.amount) === null
                   ? `${show(landed.amount)} ₼ üçün müddət bilik bazasında yoxdur. Dəstəkdən dəqiqləşdirin.`
                   : `${show(landed.amount)} ₼ yükləsəniz, kartın müddəti ${activeDays(landed.amount)} gündür.`}
@@ -126,7 +126,7 @@ export default function TopUpScreen({
                 key={v}
                 type="button"
                 onClick={() => startDrop(v)}
-                className="h-11 rounded-xl border border-line bg-surface text-[13.5px] font-bold tabular-nums transition-all hover:border-accent hover:bg-chip hover:text-accent active:scale-95"
+                className="h-11 rounded-xl border border-line bg-surface text-[15px] font-bold tabular-nums transition-all hover:border-accent hover:bg-chip hover:text-accent active:scale-95"
               >
                 {v} ₼
               </button>
@@ -147,28 +147,28 @@ export default function TopUpScreen({
             <button
               type="submit"
               disabled={!customValid}
-              className="h-11 shrink-0 rounded-xl bg-brand px-5 text-[13px] font-bold text-white transition-all hover:bg-brand-dark active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-11 shrink-0 rounded-xl bg-brand px-5 text-[14.5px] font-bold text-white transition-all hover:bg-brand-dark active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40"
             >
               Hesabla
             </button>
           </form>
-          <p className="mt-2 text-center text-[11.5px] text-ink-soft">
+          <p className="mt-2 text-center text-[13px] text-ink-soft">
             1 ₼-dən 100 ₼-dək. Mənbə: PAY-01, PAY-02
           </p>
 
-          <div className="mt-4 rounded-xl border border-line bg-surface px-4 py-3 text-[13px] leading-relaxed">
+          <div className="mt-4 rounded-xl border border-line bg-surface px-4 py-3 text-[14.5px] leading-relaxed">
             <b>Balansı necə artırmaq olar?</b>
             <ul className="mt-1.5 list-disc space-y-1 pl-4 text-ink-soft">
               <li>Kartla: 1001-ə zəng edin və ya *101* sonra 13 rəqəmli kod və # yığın (PAY-04)</li>
               <li>Onlayn və ya köşkdə: ən azı 1 ₼, 30 dəqiqəyə balansda görünür (PAY-03)</li>
             </ul>
-            <p className="mt-2 text-[12px] text-ink-soft">Bu çatda ödəniş edilmir və kart məlumatı istənilmir.</p>
+            <p className="mt-2 text-[13.5px] text-ink-soft">Bu çatda ödəniş edilmir və kart məlumatı istənilmir.</p>
           </div>
 
           <button
             type="button"
             onClick={onBack}
-            className="mt-5 h-11 w-full rounded-xl border border-line-strong bg-surface text-[13px] font-bold text-ink transition-colors hover:bg-page"
+            className="mt-5 h-11 w-full rounded-xl border border-line-strong bg-surface text-[14.5px] font-bold text-ink transition-colors hover:bg-page"
           >
             Geri qayıt
           </button>

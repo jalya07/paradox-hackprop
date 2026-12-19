@@ -11,7 +11,7 @@ export interface ChargeItem {
 }
 export type Card =
   | { type: "offer"; gb: number; days: number; price_q: number; mobile_q: number; wallet_q: number }
-  | { type: "success"; gb: number; days: number; mobile_q: number; wallet_q: number }
+  | { type: "success"; gb: number; days: number; price_q: number; mobile_q: number; wallet_q: number }
   | { type: "denied"; need_q?: number; pack?: string }
   | { type: "packs"; items: { pack_id: string; gb: number; days: number; price_q: number; reason: string | null; missing_q: number }[] }
   | { type: "charges"; items: ChargeItem[]; operator: string };
@@ -44,6 +44,26 @@ export const uid = () => `m${++seq}`;
 export const nowTime = () => new Date().toTimeString().slice(0, 5);
 export const money = (q: number) => (q / 100).toFixed(2).replace(".", ",").replace(",00", "") + " ₼";
 
+/** Что будет при следующем продлении. Согласие на кошелёк на будущее не действует (HP-05). */
+export function renewalNote(c: Extract<Card, { type: "success" }>): string {
+  const missing = c.price_q - c.mobile_q;
+  return `${c.days} gün sonra yenilənəcək: ${money(c.price_q)} yalnız mobil balansdan tutulacaq.` +
+    (missing > 0 ? ` O vaxta qədər ən azı ${money(missing)} yükləyin, pulqabı özü istifadə olunmur.` : "");
+}
+
+/** Готовое сообщение оператору: собираем из диалога и счёта, без ИИ */
+export function operatorText(messages: Msg[], a: Account): string {
+  const asked = messages.filter((m) => m.role === "user" && !/^(Bəli, təsdiq|Xeyr, imtina)/.test(m.text)).slice(-3).map((m) => `“${m.text.slice(0, 160)}”`);
+  const pack = a.packs.at(-1);
+  return [
+    "Salam.",
+    asked.length ? `Müraciətim: ${asked.join("; ")}.` : "Kömək lazımdır.",
+    `Tarif: ${TARIFFS[a.tariff] ?? a.tariff}. Xətt: ${a.line_status === "active" ? "açıq" : "birtərəfli bağlı"}. Rominq: ${a.roaming_active ? "aktiv" : "söndürülüb"}.`,
+    `Mobil balans ${money(a.mobile_q)}. Əlavə paket: ${pack ? `${PACKS[pack.pack_id]}, ${pack.used_pct}% istifadə olunub` : "yoxdur"}.`,
+    "Doxie köməkçisi ilə yoxladım, operatorun köməyi lazımdır.",
+  ].join(" ");
+}
+
 export const loadAccounts = (): Promise<Record<string, Account>> => fetch("/ui/accounts").then((r) => r.json());
 
 export async function ask(message: string, session_id: string | null, fixture: string): Promise<Reply> {
@@ -52,6 +72,7 @@ export async function ask(message: string, session_id: string | null, fixture: s
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ message, session_id, fixture }),
   });
+  if (r.status === 429) throw new Error("limit");
   if (!r.ok) throw new Error(String(r.status));
   return r.json();
 }

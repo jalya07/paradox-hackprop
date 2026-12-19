@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import type { Account, Card } from "../lib/data";
-import { money } from "../lib/data";
+import { money, renewalNote } from "../lib/data";
 import { PixelCoinScene, PixelPhoneMini, PixelPiggyBroken, PixelWalletMini } from "./PixelArt";
 
 function Row({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
     <div className="flex items-center gap-2.5 py-2.5">
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-page">{icon}</span>
-      <span className="flex-1 text-[13px] text-ink-soft">{label}</span>
-      <span className="text-[14px] font-bold tabular-nums">{value}</span>
+      <span className="flex-1 text-[14.5px] text-ink-soft">{label}</span>
+      <span className="text-[15.5px] font-bold tabular-nums">{value}</span>
     </div>
   );
 }
@@ -24,7 +24,7 @@ export default function ResultScreen({ card, account, closing, onClose, onHome, 
         <div className="overlay-pop w-full max-w-[400px] text-center">
           <div className="flex justify-center">{ok ? <PixelCoinScene width={172} /> : <PixelPiggyBroken width={168} />}</div>
           <h1 className={`mt-5 text-[23px] font-extrabold tracking-tight ${ok ? "" : "text-err"}`}>{ok ? "Paket aktivdir" : "Vəsait çatmır"}</h1>
-          <p className="mx-auto mt-2 max-w-[330px] text-[14px] leading-relaxed text-ink-soft">
+          <p className="mx-auto mt-2 max-w-[330px] text-[15.5px] leading-relaxed text-ink-soft">
             {card.type === "success" ? `${card.gb} GB internet ${card.days} gün üçün aktivləşdirildi. Tarifiniz dəyişmədi.`
               : `Paket ${money(need)}, sizdə isə cəmi ${money(account.mobile_q + account.wallet_q)} var. Pul tutulmadı.`}
           </p>
@@ -34,11 +34,14 @@ export default function ResultScreen({ card, account, closing, onClose, onHome, 
           </div>
           {!ok && (
             <button type="button" onClick={onTopUp}
-              className="mt-6 -mb-3 h-11 w-full rounded-xl border border-line-strong bg-surface text-[14px] font-bold transition-colors hover:bg-page">Balansı necə artırım?</button>
+              className="mt-6 -mb-3 h-11 w-full rounded-xl border border-line-strong bg-surface text-[15.5px] font-bold transition-colors hover:bg-page">Balansı necə artırım?</button>
+          )}
+          {card.type === "success" && (
+            <p className="mt-3 rounded-xl border border-line bg-surface px-4 py-3 text-left text-[14.5px] leading-relaxed"><b>Növbəti ödəniş.</b> {renewalNote(card)}</p>
           )}
           <button type="button" autoFocus onClick={onClose}
-            className="mt-6 h-11 w-full rounded-xl bg-brand text-[14px] font-bold text-white transition-all hover:bg-brand-dark active:scale-[.99]">Çata qayıt</button>
-          <button type="button" onClick={onHome} className="mt-3 text-[13px] font-medium text-ink-soft transition-colors hover:text-accent">Əsas səhifəyə qayıt</button>
+            className="mt-6 h-11 w-full rounded-xl bg-brand text-[15.5px] font-bold text-white transition-all hover:bg-brand-dark active:scale-[.99]">Çata qayıt</button>
+          <button type="button" onClick={onHome} className="mt-3 text-[14.5px] font-medium text-ink-soft transition-colors hover:text-accent">Əsas səhifəyə qayıt</button>
         </div>
       </div>
     </div>

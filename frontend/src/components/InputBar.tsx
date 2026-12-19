@@ -27,7 +27,7 @@ export default function InputBar({
             type="button"
             disabled={busy}
             onClick={() => onSend(q)}
-            className="shrink-0 whitespace-nowrap rounded-full border border-line bg-surface px-3.5 py-1.5 text-[13px] font-medium text-accent transition-all hover:border-accent hover:bg-chip active:scale-[.97] disabled:opacity-50"
+            className="shrink-0 whitespace-nowrap rounded-full border border-line bg-surface px-3.5 py-1.5 text-[14.5px] font-medium text-accent transition-all hover:border-accent hover:bg-chip active:scale-[.97] disabled:opacity-50"
           >
             {q}
           </button>
@@ -50,7 +50,7 @@ export default function InputBar({
         <button
           type="submit"
           disabled={!value.trim() || busy}
-          className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand px-4 text-[13px] font-bold text-white transition-all hover:bg-brand-dark active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand px-4 text-[14.5px] font-bold text-white transition-all hover:bg-brand-dark active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <IconSend size={14} />
           Göndər
