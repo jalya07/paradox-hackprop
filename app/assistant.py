@@ -17,7 +17,7 @@ DOUBT = re.compile(r"\?|\b(amma|ancaq|lakin|yox|xeyr|istəmirəm|deyiləm|götü
 
 
 # Ответ не должен выдавать внутренние правила и ключи
-LEAK = re.compile(r"sk-[A-Za-z0-9]{6}|BEFORE YOU ANSWER|KNOWLEDGE BASE|OPEN OFFER|can_buy_now|source_ids|account_token", re.I)
+LEAK = re.compile(r"sk-[A-Za-z0-9]{6}|BEFORE YOU ANSWER|KNOWLEDGE BASE|OPEN OFFER|SEARCH RESULT|can_buy_now|source_ids|account_token", re.I)
 
 
 def azn(q):
